@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaseLRN — Plataforma de Estudos</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Labs</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="index.html" class="topbar-link active">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <main class="main no-sidebar">
+    <div class="container">
+      <section class="hero">
+	<h1>Sua Plataforma Particular de Estudos</h1>
+	<p>Trasnforme fontes de estudos em páginas estruturadas com vídeos e quizzes interativos por módulo com acompanhamento de progresso local.</p>
+      </section>
+
+      <h2 style="margin-bottom: 16px;">Matérias Disponíveis</h2>
+      <div class="courses-grid" id="courses-grid"></div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const grid = document.getElementById('courses-grid');
+      if (!grid) return;
+
+      try {
+	const response = await fetch('courses/courses.json');
+	if (!response.ok) throw new Error('Falha ao carregar courses.json');
+	const courses = await response.json();
+	const progress = JSON.parse(localStorage.getItem('study_progress') || '{}');
+
+	grid.innerHTML = courses.map((course) => {
+	  const total = Number(course.totalModules) || 0;
+	  let completed = 0;
+	  Object.keys(progress).forEach((k) => {
+	    if (k.startsWith(course.id + ':') && progress[k].passed) {
+	      completed++;
+	    }
+	  });
+	  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+	  return `
+	    <article class="course-card" data-course-progress="${course.id}" data-total-modules="${total}">
+	      <div>
+		<span class="video-tag">${course.badge}</span>
+		<h3>${course.title}</h3>
+		<p>${course.description}</p>
+	      </div>
+	      <div>
+		<div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${pct}%;"></div></div>
+		<div class="progress-text">${completed} de ${total} módulos concluídos (${pct}%)</div>
+		<a href="${course.entryUrl}" class="btn btn-primary" style="width: 100%; justify-content: center;">Iniciar Estudos</a>
+	      </div>
+	    </article>
+	  `;
+	}).join('');
+      } catch (err) {
+	console.error(err);
+      }
+    });
+  </script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

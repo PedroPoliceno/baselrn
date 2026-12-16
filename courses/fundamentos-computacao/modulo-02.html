@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 2: Aritmética Binária e Unidade Lógica e Aritmética (ALU) — Nand to Tetris e Code</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Arquitetura de Computadores</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Portas Lógicas e Álgebra Booleana</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="active">
+	    <span>02. Aritmética Binária e ALU</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Lógica Sequencial, Clock e Memória</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Linguagem de Máquina e Assembly Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Arquitetura e Construção da CPU Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Construção do Assembler</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Nesta Página</div>
+      <ul class="toc-list">
+	<li><a href="#somando-em-binario">Somando em Binário: Do LSB ao Overflow</a></li>
+	<li><a href="#complemento-de-dois">Números Negativos e Complemento de Dois</a></li>
+	<li><a href="#escada-dos-somadores">A Escada dos Somadores: HalfAdder ao 16 Bits</a></li>
+	<li><a href="#alu-projeto-hack">O Coração da CPU: A ALU do Projeto Hack</a></li>
+	<li><a href="#implementacao-hdl">Implementação em HDL e Autoavaliação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-01.html" class="btn btn-outline">← Anterior: Módulo 01</a>
+	  <a href="modulo-03.html" class="btn btn-primary">Próximo: Módulo 03 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 02</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p class="video-description">
+	    Visão geral sobre adição binária, complemento de dois, somadores encadeados (HalfAdder, FullAdder, Add16 e Inc16) e o funcionamento da ALU de 16 bits do projeto Hack.
+	  </p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-02.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p class="video-note">
+	    Para reproduzir o vídeo localmente sem depender de <code>builder.py</code>, salve o arquivo de resumo em <code>videos/modulo-02.mp4</code> na mesma pasta deste módulo.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-2-aritmetica-binaria-e-alu">Módulo 2: Aritmética Binária e Unidade Lógica e Aritmética (ALU)</h1>
+	  <p>
+	    No Módulo 1, você viu como sinais elétricos de 0 e 1 formam portas lógicas como <strong>NOT</strong>, <strong>AND</strong>, <strong>OR</strong> e <strong>XOR</strong>. Agora, damos o passo seguinte na construção do computador: usar essas mesmas portas para <strong>fazer contas</strong> e <strong>tomar decisões numéricas</strong>. O princípio mais surpreendente deste módulo é que praticamente toda a aritmética de um computador — incluindo somas, subtrações e incrementos — pode ser reduzida a uma única operação: a <strong>adição binária</strong>.
+	  </p>
+	  <p>
+	    Ao longo deste guia, você entenderá como números positivos e negativos são codificados em bits, como somadores são montados em cascata e como a <strong>Unidade Lógica e Aritmética (ALU)</strong> do projeto Hack usa apenas seis bits de controle para executar dezoito operações diferentes.
+	  </p>
+
+	  <h2 id="somando-em-binario">1. Somando em Binário: Do Bit Menos Significativo ao Overflow</h2>
+	  <p>
+	    Antes de construir circuitos que calculam, é preciso entender como a aritmética funciona no sistema de base 2. Como explica Charles Petzold em <em>Code</em>, cada posição de um número binário representa uma potência de 2, da direita para a esquerda (2<sup>0</sup>, 2<sup>1</sup>, 2<sup>2</sup>, ...), exatamente como no sistema decimal usamos potências de 10. Por exemplo, o número binário de 8 bits <code>01101001</code> equivale a 64 + 32 + 8 + 1 = 105.
+	  </p>
+	  <p>
+	    Para somar dois números binários, o computador aplica o mesmo algoritmo aprendido na escola primária, somando coluna por coluna <strong>da direita para a esquerda</strong>:
+	  </p>
+	  <ol>
+	    <li>Começamos pela coluna mais à direita, chamada de <strong>bit menos significativo</strong> (<em>Least Significant Bit</em> — <strong>LSB</strong>).</li>
+	    <li>Somamos os dois bits e geramos um bit de resultado e um eventual "vai-um" (<em>carry</em>), que é levado para a coluna imediatamente à esquerda.</li>
+	    <li>Repetimos o processo passo a passo até chegar à coluna mais à esquerda, chamada de <strong>bit mais significativo</strong> (<em>Most Significant Bit</em> — <strong>MSB</strong>).</li>
+	  </ol>
+
+	  <h3 id="limite-fisico-e-overflow">O Limite Físico e o Fenômeno do Overflow</h3>
+	  <p>
+	    Computadores reais trabalham com palavras de tamanho fixo — como 4, 8, 16, 32 ou 64 bits. Em <em>The Elements of Computing Systems</em> (<em>Nand to Tetris</em>), um exemplo de 4 bits ilustra claramente o que acontece quando o resultado cabe ou não cabe nesse limite:
+	  </p>
+	  <ul>
+	    <li><strong>Sem <em>overflow</em>:</strong> Somar <code>1001</code> (9) com <code>0101</code> (5) resulta em <code>1110</code> (14), cabendo perfeitamente nos 4 bits.</li>
+	    <li><strong>Com <em>overflow</em>:</strong> Somar <code>1011</code> (11) com <code>0111</code> (7) gera um <em>carry</em> de 1 na última coluna à esquerda, produzindo <code>10010</code> (5 bits). Como só existem 4 bits disponíveis para armazenar a resposta, ocorre um <strong>estouro</strong> (<em>overflow</em>).</li>
+	  </ul>
+	  <p>
+	    Na arquitetura <strong>Hack</strong> de <em>Nand to Tetris</em>, a decisão de projeto para lidar com esse bit extra é simples e explícita: <strong>o bit de <em>overflow</em> é ignorado</strong>, garantindo que a soma de quaisquer dois números de <em>n</em> bits seja exata nos <em>n</em> bits inferiores.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A adição binária segue a mesma lógica da adição decimal, propagando o <em>carry</em> da direita (LSB) para a esquerda (MSB), mas está sempre sujeita ao limite fixo de bits do hardware.</p>
+	  </blockquote>
+
+	  <h2 id="complemento-de-dois">2. Números Negativos Sem Circuito de Subtração: O Complemento de Dois</h2>
+	  <p>
+	    Um sistema de <em>n</em> bits consegue codificar exatamente 2<sup><em>n</em></sup> valores distintos. Quando precisamos representar números <strong>com sinal</strong> (positivos, negativos e zero), o desafio é dividir esse espaço de forma que o hardware de soma não fique complicado. A solução universal adotada pela computação moderna é a representação em <strong>complemento de dois</strong> (<em>two's complement</em>).
+	  </p>
+	  <p>
+	    Nessa convenção, o bit mais à esquerda (MSB) funciona como <strong>bit de sinal</strong> (<em>sign bit</em>): 0 indica um número não negativo e 1 indica um número negativo. Em um sistema de 8 bits, por exemplo, os valores possíveis vão de <strong>-128</strong> (<code>10000000</code>) até <strong>+127</strong> (<code>01111111</code>), passando pelo zero (<code>00000000</code>) e pelo -1 (<code>11111111</code>).
+	  </p>
+
+	  <h3 id="conversao-e-eliminacao-do-subtrator">Como Converter um Número e Por Que Isso Elimina o Subtrator</h3>
+	  <p>
+	    Para transformar qualquer número positivo <em>x</em> em seu oposto <em>-x</em> (ou fazer o caminho inverso, de negativo para positivo), aplicam-se apenas dois passos simples:
+	  </p>
+	  <ol>
+	    <li><strong>Inverter todos os bits</strong> (trocar cada 0 por 1 e cada 1 por 0), operação chamada de <em>complemento de um</em>.</li>
+	    <li><strong>Somar 1</strong> ao resultado obtido.</li>
+	  </ol>
+	  <p>
+	    Em <em>Code</em>, o número decimal 125 em 8 bits é <code>01111101</code>. Invertendo todos os bits, obtemos <code>10000010</code>; somando 1, chegamos a <code>10000011</code>, que representa exatamente -125.
+	  </p>
+	  <p>
+	    A grande recompensa desse método é que <strong>subtrair se torna idêntico a somar</strong>: calcular <em>a - b</em> é o mesmo que somar <em>a + (-b)</em>. Como destaca <em>Nand to Tetris</em>, graças ao complemento de dois, os circuitos somadores não precisam de nenhuma regra especial para números negativos — exatamente o mesmo hardware soma números positivos, negativos ou de sinais mistos.
+	  </p>
+
+	  <h3 id="detectando-overflow-com-sinal">Detectando Overflow com Números com Sinal</h3>
+	  <p>
+	    Quando trabalhamos com números com sinal em um tamanho fixo de bits, o <em>overflow</em> se manifesta como uma inversão absurda de sinal. Em <em>Code</em>, dois exemplos em 8 bits mostram esse comportamento:
+	  </p>
+	  <ul>
+	    <li>Somar 125 + 125 (<code>01111101</code> + <code>01111101</code>) resulta em <code>11111010</code>, cujo bit de sinal é 1, sendo interpretado como <strong>-6</strong>.</li>
+	    <li>Somar -125 + (-125) (<code>10000011</code> + <code>10000011</code>) gera um nono bit descartado e deixa os 8 bits finais como <code>00000110</code>, interpretado como <strong>+6</strong>.</li>
+	  </ul>
+	  <p>
+	    Portanto, na aritmética em complemento de dois, a soma é inválida sempre que <strong>os dois operandos têm o mesmo sinal, mas o resultado sai com o sinal oposto</strong>. Por outro lado, somar um número positivo com um número negativo nunca causa <em>overflow</em>, pois o resultado sempre permanece dentro do intervalo representável.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O complemento de dois transforma a subtração em adição ao representar <em>-x</em> como a inversão dos bits de <em>x</em> somada a 1, permitindo que um único circuito somador resolva todas as contas.</p>
+	  </blockquote>
+
+	  <h2 id="escada-dos-somadores">3. A Escada dos Somadores: Do Half-Adder ao Somador de 16 Bits</h2>
+	  <p>
+	    Com a matemática resolvida, o próximo passo é construir os circuitos combinacionais que executam a soma bit a bit. Em <em>Nand to Tetris</em> e <em>Code</em>, essa construção segue uma hierarquia modular de quatro chips em que cada bloco se apoia no anterior.
+	  </p>
+	  <p>
+	    A tabela abaixo resume a função e a estrutura interna de cada somador dessa cadeia:
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Chip</th>
+		  <th>Entradas</th>
+		  <th>Saídas</th>
+		  <th>O que faz</th>
+		  <th>Construção Interna</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><code>HalfAdder</code></td>
+		  <td><code>a, b</code> (2 bits)</td>
+		  <td><code>sum, carry</code></td>
+		  <td>Soma 2 bits: <code>sum</code> é o LSB de <em>a + b</em> e <code>carry</code> é o MSB.</td>
+		  <td>Uma porta <strong>XOR</strong> (para <code>sum</code>) e uma porta <strong>AND</strong> (para <code>carry</code>).</td>
+		</tr>
+		<tr>
+		  <td><code>FullAdder</code></td>
+		  <td><code>a, b, c</code> (3 bits)</td>
+		  <td><code>sum, carry</code></td>
+		  <td>Soma 3 bits (incluindo o <em>carry</em> da coluna anterior).</td>
+		  <td>Dois <code>HalfAdder</code> ligados em sequência e uma porta <strong>OR</strong> unindo os <em>carries</em>.</td>
+		</tr>
+		<tr>
+		  <td><code>Add16</code></td>
+		  <td><code>a16, b16</code></td>
+		  <td><code>out16</code></td>
+		  <td>Soma dois números inteiros de 16 bits (ignora <em>overflow</em>).</td>
+		  <td>Encadeia somadores bit a bit da direita para a esquerda, propagando o <em>carry</em>.</td>
+		</tr>
+		<tr>
+		  <td><code>Inc16</code></td>
+		  <td><code>in16</code></td>
+		  <td><code>out16</code></td>
+		  <td>Incrementa o número em uma unidade (<code>out = in + 1</code>).</td>
+		  <td>Soma a constante 1 ao barramento <code>in16</code> (pode usar <code>Add16</code> ou lógica dedicada).</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h3 id="por-que-halfadder-e-fulladder">Por que Precisamos do HalfAdder e do FullAdder?</h3>
+	  <p>
+	    Um <strong>HalfAdder</strong> (meio-somador) recebe apenas dois bits (<code>a</code> e <code>b</code>). Ele é suficiente para somar a primeira coluna da direita (o LSB), onde não existe nenhum "vai-um" vindo de antes. Porém, a partir da segunda coluna, o circuito precisa somar <strong>três bits</strong>: o bit de <code>a</code>, o bit de <code>b</code> e o <em>carry</em> produzido pela coluna anterior.
+	  </p>
+	  <p>
+	    É por isso que construímos o <strong>FullAdder</strong> (somador completo) combinando dois <em>HalfAdders</em> e uma porta <strong>OR</strong>. O primeiro <em>HalfAdder</em> soma <code>a</code> e <code>b</code>; o segundo soma esse resultado parcial com o bit <code>c</code> (<em>Carry In</em>); por fim, a porta <strong>OR</strong> combina os dois possíveis sinais de <em>carry</em> (o que funciona perfeitamente porque, em todas as combinações possíveis, os dois <em>HalfAdders</em> nunca geram <code>carry = 1</code> ao mesmo tempo). Em termos de hardware físico, <em>Code</em> contabiliza que um <em>HalfAdder</em> exige 8 relés (6 do XOR e 2 do AND), um <em>FullAdder</em> exige 18 relés, e um somador de 8 bits completo requer 8 <em>FullAdders</em> — totalizando <strong>144 relés</strong>, que podem ser encadeados (<em>cascaded</em>) para somar 16 bits ou mais.
+	  </p>
+	  <p>
+	    No projeto <em>Nand to Tetris</em>, o <strong>Add16</strong> conecta 16 estágios da direita para a esquerda e o <strong>Inc16</strong> fornece um atalho eficiente para somar 1 — função que será vital no Módulo 4 para o contador de programa avançar de uma instrução para a próxima na memória.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Dois blocos simples de 1 bit (<em>HalfAdder</em> e <em>FullAdder</em>) bastam para construir somadores de qualquer largura (8, 16, 32 ou 64 bits) apenas ligando o <em>carry</em> de saída de uma coluna à entrada da seguinte.</p>
+	  </blockquote>
+
+	  <h2 id="alu-projeto-hack">4. O Coração da CPU: A ALU do Projeto Hack</h2>
+	  <p>
+	    Depois de construir os somadores, chegamos ao componente central de cálculo do processador: a <strong>Unidade Lógica e Aritmética (ALU)</strong>. Na plataforma <strong>Hack</strong> (<em>Nand to Tetris</em>), a ALU recebe <strong>dois inteiros de 16 bits</strong> em complemento de dois (<code>x</code> e <code>y</code>) e executa exclusivamente operações inteiras (sem ponto flutuante).
+	  </p>
+	  <p>
+	    Em vez de construir dezoito circuitos independentes e usar um grande seletor para escolher entre eles, o projeto Hack adota uma arquitetura elegante guiada por <strong>seis bits de controle</strong> (<code>zx</code>, <code>nx</code>, <code>zy</code>, <code>ny</code>, <code>f</code>, <code>no</code>). Cada bit ativa ou desativa uma micro-operação simples em quatro estágios consecutivos:
+	  </p>
+	  <ul>
+	    <li><strong>Pré-processamento da entrada <code>x</code>:</strong> Se <code>zx == 1</code>, a entrada <code>x</code> é zerada (<code>x = 0</code>). Se <code>nx == 1</code>, todos os 16 bits de <code>x</code> são invertidos (<code>x = !x</code>).</li>
+	    <li><strong>Pré-processamento da entrada <code>y</code>:</strong> Se <code>zy == 1</code>, a entrada <code>y</code> é zerada (<code>y = 0</code>). Se <code>ny == 1</code>, todos os 16 bits de <code>y</code> são invertidos (<code>y = !y</code>).</li>
+	    <li><strong>Cálculo principal (<code>f</code>):</strong> Se <code>f == 1</code>, a ALU soma os valores pré-processados (<code>out = x + y</code> via <code>Add16</code>). Se <code>f == 0</code>, a ALU faz o AND bit a bit (<code>out = x &amp; y</code> via <code>And16</code>).</li>
+	    <li><strong>Pós-processamento da saída (<code>no</code>):</strong> Se <code>no == 1</code>, todos os 16 bits do resultado são invertidos (<code>out = !out</code>).</li>
+	  </ul>
+
+	  <h3 id="seis-bits-dezoito-funcoes">Como 6 Bits de Controle Geram 18 Funções</h3>
+	  <p>
+	    Combinando esses seis bits, a ALU do Hack computa um conjunto completo de <strong>18 funções aritméticas e lógicas</strong>: as constantes 0, 1 e -1; identidades e negações (<code>x</code>, <code>y</code>, <code>!x</code>, <code>!y</code>, <code>-x</code>, <code>-y</code>); incrementos e decrementos (<code>x+1</code>, <code>y+1</code>, <code>x-1</code>, <code>y-1</code>); somas e subtrações (<code>x+y</code>, <code>x-y</code>, <code>y-x</code>); e operações lógicas bit a bit (<code>x&amp;y</code>, <code>x|y</code>).
+	  </p>
+	  <p>
+	    Para ver essa mágica em ação, acompanhe o exemplo de <em>Nand to Tetris</em> para calcular <strong><code>x - 1</code></strong> quando <code>x = 27</code> (usando a combinação de controle <code>001110</code>):
+	  </p>
+	  <ol>
+	    <li><code>zx = 0</code> e <code>nx = 0</code> deixam <code>x</code> intacto em 27.</li>
+	    <li><code>zy = 1</code> zera a entrada <code>y</code>, e <code>ny = 1</code> inverte todos os seus 16 zeros para <code>1111111111111111</code> — que representa exatamente <strong>-1</strong> em complemento de dois.</li>
+	    <li><code>f = 1</code> seleciona a adição, calculando 27 + (-1) = 26.</li>
+	    <li><code>no = 0</code> mantém o resultado final sem inversão, entregando <strong>26</strong> na saída <code>out</code>.</li>
+	  </ol>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>hdl</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>// Exemplo ilustrativo de estágios da ALU (x - 1 com zx=0, nx=0, zy=1, ny=1, f=1, no=0)
+Mux16(a=x, b=false, sel=zx, out=x1);
+Not16(in=x1, out=notX1);
+Mux16(a=x1, b=notX1, sel=nx, out=x2);
+
+Mux16(a=y, b=false, sel=zy, out=y1);
+Not16(in=y1, out=notY1);
+Mux16(a=y1, b=notY1, sel=ny, out=y2);
+
+Add16(a=x2, b=y2, out=sumXY);
+And16(a=x2, b=y2, out=andXY);
+Mux16(a=andXY, b=sumXY, sel=f, out=out1);
+
+Not16(in=out1, out=notOut1);
+Mux16(a=out1, b=notOut1, sel=no, out=out);</code></pre>
+	  </div>
+
+	  <h3 id="bits-de-status-zr-e-ng">Os Bits de Status: zr e ng</h3>
+	  <p>
+	    Além do resultado principal <code>out16</code>, a ALU emite dois bits de sinalização fundamentais para que a CPU possa realizar comparações e desvios condicionais no código:
+	  </p>
+	  <ul>
+	    <li><strong><code>zr</code> (Zero):</strong> Vale 1 se todos os 16 bits de <code>out</code> forem zero (<code>out == 0</code>), e 0 caso contrário.</li>
+	    <li><strong><code>ng</code> (Negativo):</strong> Vale 1 se <code>out &lt; 0</code> — o que, em complemento de dois, equivale diretamente a verificar se o bit mais significativo <code>out15</code> é igual a 1.</li>
+	  </ul>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A ALU do Hack demonstra o poder da composição lógica: combinando seletores (<code>Mux16</code>), inversores (<code>Not16</code>), <code>And16</code> e <code>Add16</code> sob o comando de apenas seis bits, um único chip realiza 18 operações e informa se o resultado é zero ou negativo.</p>
+	  </blockquote>
+
+	  <h2 id="implementacao-hdl">5. Implementação em HDL e Autoavaliação</h2>
+	  <p>
+	    Na hora de implementar os chips do Projeto 2 (<code>HalfAdder</code>, <code>FullAdder</code>, <code>Add16</code>, <code>Inc16</code> e <code>ALU</code>) em <strong>Hardware Description Language (HDL)</strong>, <em>Nand to Tetris</em> traz uma recomendação prática importante: ao usar peças do Módulo 1 (como <code>And16</code>, <code>Mux16</code> ou <code>Or8Way</code>), dê preferência às <strong>versões <em>built-in</em></strong> fornecidas pelo simulador em vez das suas versões em <code>.hdl</code>. Como os chips <em>built-in</em> são nativos e já validados segundo a especificação, eles evitam erros em cascata e aceleram consideravelmente a execução do simulador de hardware.
+	  </p>
+	  <p>
+	    Outro detalhe tranquilizador sobre o <code>Add16</code>: embora o <em>carry</em> precise viajar da direita para a esquerda, você não precisa se preocupar com o tempo de propagação ao escrever o código HDL. Todas as conexões combinacionais estabilizam dentro de um único ciclo de relógio — tema que será explorado em profundidade no Módulo 3.
+	  </p>
+
+	  <h3 id="perguntas-rapidas">Perguntas Rápidas para Conferir seu Entendimento</h3>
+	  <p>
+	    Antes de avançar para o Módulo 3 (Memória, Lógica Sequencial e <em>Clock</em>), teste seus conhecimentos respondendo às quatro questões abaixo e compare suas respostas com o gabarito:
+	  </p>
+	  <ol>
+	    <li><strong>Como fazemos para obter o equivalente negativo de um número binário usando complemento de dois?</strong></li>
+	    <li><strong>Por que um <em>HalfAdder</em> não basta para somar números binários de vários bits a partir da segunda coluna?</strong></li>
+	    <li><strong>Como sabemos que ocorreu <em>overflow</em> ao somar dois números inteiros representados em complemento de dois?</strong></li>
+	    <li><strong>Na ALU do projeto Hack, qual combinação de bits de controle calcula <code>x | y</code> (OR bit a bit) usando apenas <code>And16</code> e inversores (<code>Not16</code>)?</strong></li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção — Gabarito resumido:</strong> (1) Invertemos todos os bits do número (complemento de um) e somamos 1 ao resultado. (2) Porque a partir da segunda coluna da direita precisamos somar três bits (<code>a</code>, <code>b</code> e o <em>carry</em> vindo da coluna anterior), o que exige um <em>FullAdder</em>. (3) Quando os dois operandos têm o mesmo bit de sinal (ambos positivos ou ambos negativos), mas o resultado apresenta o bit de sinal oposto. (4) A combinação <code>010101</code> (<code>zx=0, nx=1, zy=0, ny=1, f=0, no=1</code>), pois pelas Leis de De Morgan ¬(¬x &amp; ¬y) = x | y.</p>
+	  </blockquote>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 02</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="arquitetura-computadores" data-module-id="modulo-02"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-01.html" class="btn btn-outline">← Anterior: Módulo 01</a>
+	  <a href="modulo-03.html" class="btn btn-primary">Próximo: Módulo 03 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-02",
+      "questions": [
+	{
+	  "question": "Em qual direção o computador soma os bits de um número binário e qual nome recebe a coluna mais à direita?",
+	  "options": [
+	    "Da direita para a esquerda, começando pelo bit menos significativo (LSB)",
+	    "Da esquerda para a direita, começando pelo bit menos significativo (LSB)",
+	    "Da direita para a esquerda, começando pelo bit mais significativo (MSB)",
+	    "Da esquerda para a direita, começando pelo bit mais significativo (MSB)"
+	  ],
+	  "answer": 0,
+	  "explanation": "A soma binária ocorre coluna por coluna da direita para a esquerda, partindo do bit menos significativo (LSB) e propagando o carry em direção ao bit mais significativo (MSB)."
+	},
+	{
+	  "question": "Na arquitetura Hack de Nand to Tetris, o que acontece quando a soma de dois números de 4 bits gera um carry extra na quinta posição?",
+	  "options": [
+	    "A CPU dispara uma exceção de hardware e interrompe a execução",
+	    "O bit de overflow é ignorado e o resultado fica nos 4 bits inferiores",
+	    "O número é automaticamente convertido para ponto flutuante de 16 bits",
+	    "O carry é armazenado no bit de sinal (MSB) do mesmo registrador"
+	  ],
+	  "answer": 1,
+	  "explanation": "Na plataforma Hack, o bit de overflow excedente é ignorado, mantendo o resultado nos n bits inferiores da palavra."
+	},
+	{
+	  "question": "Quais são os dois passos para obter o oposto (-x) de um número em complemento de dois?",
+	  "options": [
+	    "Somar 1 ao número e depois inverter apenas o bit mais significativo",
+	    "Subtrair 1 do número e deslocar todos os bits uma posição à esquerda",
+	    "Inverter todos os bits (complemento de um) e somar 1 ao resultado",
+	    "Aplicar AND bit a bit com 1 e inverter o resultado final"
+	  ],
+	  "answer": 2,
+	  "explanation": "Em complemento de dois, invertemos todos os bits (0 vira 1 e 1 vira 0) e somamos 1 ao valor obtido."
+	},
+	{
+	  "question": "Em uma representação de 8 bits em complemento de dois, qual é o intervalo de valores inteiros possíveis?",
+	  "options": [
+	    "De -255 a +255",
+	    "De -127 a +128",
+	    "De 0 a 255",
+	    "De -128 a +127"
+	  ],
+	  "answer": 3,
+	  "explanation": "Com 8 bits há 256 combinações possíveis: o MSB indica o sinal, permitindo valores de -128 (10000000) até +127 (01111111)."
+	},
+	{
+	  "question": "Quando ocorre overflow na soma de dois números inteiros representados em complemento de dois?",
+	  "options": [
+	    "Quando os dois operandos têm o mesmo sinal, mas o resultado sai com sinal oposto",
+	    "Sempre que um dos operandos é negativo e o outro é positivo",
+	    "Apenas quando o resultado final é igual a zero",
+	    "Quando o resultado ultrapassa o valor máximo positivo de um número sem sinal"
+	  ],
+	  "answer": 0,
+	  "explanation": "Na aritmética com sinal em tamanho fixo, ocorre overflow quando somamos dois valores do mesmo sinal e o resultado apresenta o sinal oposto."
+	},
+	{
+	  "question": "Por que o HalfAdder não é suficiente a partir da segunda coluna de um somador multibit?",
+	  "options": [
+	    "Porque o HalfAdder só funciona com números negativos em complemento de dois",
+	    "Porque a partir da segunda coluna é preciso somar três bits: a, b e o carry anterior",
+	    "Porque o HalfAdder não possui saída de carry",
+	    "Porque o HalfAdder exige duas portas OR e nenhuma porta XOR"
+	  ],
+	  "answer": 1,
+	  "explanation": "O HalfAdder soma apenas dois bits (a e b). A partir da segunda coluna, há também o carry de entrada da coluna anterior, exigindo um FullAdder de três bits."
+	},
+	{
+	  "question": "Qual é a função do chip Inc16 no projeto Nand to Tetris?",
+	  "options": [
+	    "Subtrair 1 de um barramento de 16 bits usando portas NOR",
+	    "Verificar se um número de 16 bits é negativo (bit 15 igual a 1)",
+	    "Incrementar uma entrada de 16 bits em uma unidade (out = in + 1)",
+	    "Converter um número de 16 bits sem sinal em complemento de dois"
+	  ],
+	  "answer": 2,
+	  "explanation": "O Inc16 soma 1 ao barramento de entrada de 16 bits, sendo útil para avançar o contador de programa para a próxima instrução."
+	},
+	{
+	  "question": "Na ALU do projeto Hack, o que os bits de controle zx e nx fazem, respectivamente, na entrada x?",
+	  "options": [
+	    "zx inverte x e nx zera x",
+	    "zx seleciona Add16 e nx seleciona And16",
+	    "zx ativa o bit ng e nx ativa o bit zr",
+	    "zx zera x (se 1) e nx inverte todos os bits de x (se 1)"
+	  ],
+	  "answer": 3,
+	  "explanation": "Na ALU do Hack, zx=1 zera a entrada x (x=0) e nx=1 inverte todos os bits de x (x=!x), seguindo a ordem de pré-processamento."
+	},
+	{
+	  "question": "Na ALU do projeto Hack, qual combinação dos seis bits de controle (zx, nx, zy, ny, f, no) calcula x | y (OR bit a bit)?",
+	  "options": [
+	    "010101",
+	    "111111",
+	    "000000",
+	    "001110"
+	  ],
+	  "answer": 0,
+	  "explanation": "Com 010101 (zx=0, nx=1, zy=0, ny=1, f=0, no=1), a ALU inverte x e y, aplica AND (f=0) e inverte a saída (no=1), realizando !( !x & !y ) = x | y pelas Leis de De Morgan."
+	},
+	{
+	  "question": "Quais são os significados dos sinais de saída zr e ng da ALU do Hack e qual a recomendação para chips do Módulo 1 no HDL?",
+	  "options": [
+	    "zr indica overflow e ng indica carry; deve-se reimplementar todos os chips do Módulo 1 em .hdl",
+	    "zr indica out == 0 e ng indica out < 0; prefira as versões built-in dos chips do Módulo 1 no simulador",
+	    "zr indica out < 0 e ng indica out == 0; deve-se evitar o uso de Mux16 na ALU",
+	    "zr indica operação lógica e ng indica operação aritmética; o carry exige atraso manual de clock"
+	  ],
+	  "answer": 1,
+	  "explanation": "Na ALU do Hack, zr vale 1 quando out == 0 e ng vale 1 quando out < 0. Na implementação em HDL, recomenda-se usar as versões built-in dos chips do Módulo 1."
+	}
+      ]
+    };
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

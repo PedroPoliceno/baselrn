@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fundamentos e Evolução do HTTP — HTTP: Da Base à Prática na Web</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Redes &amp; Web</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">HTTP: Da Base à Prática na Web</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item"><a href="modulo-01.html" class="active"><span>01. Fundamentos e Evolução</span><span class="status-dot" data-progress-key="http:modulo-01"></span></a></li>
+<li class="sidebar-item"><a href="modulo-02.html" class=""><span>02. Anatomia e Métodos</span><span class="status-dot" data-progress-key="http:modulo-02"></span></a></li>
+<li class="sidebar-item"><a href="modulo-03.html" class=""><span>03. Conexões e MIME Types</span><span class="status-dot" data-progress-key="http:modulo-03"></span></a></li>
+<li class="sidebar-item"><a href="modulo-04.html" class=""><span>04. Status Codes e Cookies</span><span class="status-dot" data-progress-key="http:modulo-04"></span></a></li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#1-o-que-e-o-http-e-por-que-ele-e-a-base-da-web">1. O Que É o HTTP e Por Que Ele É a Base da Web</a></li>
+<li><a href="#2-o-modelo-cliente-servidor-quem-pede-e-quem-responde">2. O Modelo Cliente-Servidor: Quem Pede e Quem Responde</a></li>
+<li><a href="#3-um-protocolo-stateless-sem-memoria-por-que-cada-pedido-e-unico">3. Um Protocolo Stateless (Sem Memória): Por Que Cada Pedido É Único</a></li>
+<li><a href="#4-a-linha-do-tempo-do-http-de-uma-linha-simples-a-alta-velocidade">4. A Linha do Tempo do HTTP: De Uma Linha Simples à Alta Velocidade</a></li>
+<li><a href="#5-como-tudo-se-conecta-na-pratica">5. Como Tudo Se Conecta na Prática</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-primary">Próximo: Módulo 02 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 01</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p class="video-description">Analogia do Restaurante (NotebookLM): cliente, garçom com amnésia (stateless) e comandas (cookies).</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-02.mp4" type="video/mp4" />
+	      Seu navegador não suporta a tag de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p class="video-note">
+	    Resumo em vídeo incorporado diretamente do YouTube para o Módulo 01.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="fundamentos-do-http-como-a-web-conversa-nos-bastidores">Fundamentos do HTTP: Como a Web Conversa nos Bastidores</h1>
+<p>Sempre que você abre um site, assiste a um vídeo on-line ou usa um aplicativo no celular para consultar a previsão do tempo, uma conversa invisível acontece em frações de segundo entre o seu dispositivo e outros computadores espalhados pelo mundo. O idioma que organiza essa conversa é o <strong>HTTP</strong>.</p>
+<p>Este guia explica, passo a passo, o que é o HTTP, quem participa dessa troca de informações, por que o protocolo funciona &quot;sem memória&quot; e como ele evoluiu desde os primórdios da internet até as versões mais rápidas usadas hoje.</p>
+<h2 id="1-o-que-e-o-http-e-por-que-ele-e-a-base-da-web">1. O Que É o HTTP e Por Que Ele É a Base da Web</h2>
+<p><strong>HTTP</strong> é a sigla para <strong>HyperText Transfer Protocol</strong> (Protocolo de Transferência de Hipertexto). Em termos simples, um <strong>protocolo</strong> é um conjunto de regras combinadas previamente para que duas partes consigam se entender — assim como regras de etiqueta ou de trânsito garantem que pessoas diferentes saibam como agir e se comunicar sem confusão.</p>
+<p>O termo <strong>hipertexto</strong> vem da forma como as páginas da Web são estruturadas: textos que contêm <em>links</em> (conexões clicáveis) que levam o leitor a outros documentos. Quando você clica em um link com o mouse para navegar até outra página, o navegador traduz essa ação em um pedido HTTP e depois interpreta a resposta recebida para mostrar o novo conteúdo na tela. Embora tenha sido criado para transferir documentos como o <strong>HTML</strong>, ele evoluiu para transportar <strong>hipermídia</strong> em geral — imagens, vídeos, CSS, scripts e dados estruturados.</p>
+<h3 id="o-papel-do-http-na-troca-de-dados">O papel do HTTP na troca de dados</h3>
+<p>Para entender onde o HTTP atua, imagine uma entrega pelos Correios. Você escreve uma carta e a coloca em um envelope; você não precisa saber qual caminhão ou rodovia será usado até o destinatário. Na internet acontece algo semelhante graças a uma arquitetura em camadas:</p>
+<ul>
+<li><strong>Camadas inferiores (rede e transporte):</strong> Cuidam da parte física e do transporte dos pacotes de dados pelos cabos, antenas Wi-Fi, roteadores e modems. O principal protocolo de transporte usado na Web é o <strong>TCP</strong> (<em>Transmission Control Protocol</em>), escolhido originalmente porque é <strong>confiável</strong> — garante que as mensagens não se percam no caminho ou avisa quando ocorre um erro.</li>
+<li><strong>Camada de aplicação:</strong> É o topo dessa pilha, onde o <strong>HTTP</strong> vive. Sua única missão é definir <strong>como as mensagens de pedido e resposta são escritas e interpretadas</strong> pelos programas.</li>
+</ul>
+<p>Além disso, o HTTP funciona pela troca de <strong>mensagens individuais</strong> (um pedido completo seguido de uma resposta completa), sendo amplamente usado tanto entre navegadores e servidores quanto na comunicação entre máquinas via <strong>APIs</strong>.</p>
+<p>Três características fundamentais explicam por que o HTTP se tornou a base da Web:</p>
+<ul>
+<li><strong>É simples e legível:</strong> Mesmo nas versões mais recentes que empacotam dados em formato binário, a lógica das mensagens HTTP foi projetada para ser compreensível por seres humanos.</li>
+<li><strong>É extensível:</strong> Desde o HTTP/1.0, permite adicionar <strong>cabeçalhos</strong> (<em>headers</em>) — metadados que funcionam como etiquetas extras na mensagem.</li>
+<li>*<em>É </em>stateless<em>, mas permite sessões:</em><em> Por padrão, não guarda memória entre um pedido e outro, mas oferece mecanismos (como </em>cookies*) para criar continuidade.</li>
+</ul>
+<blockquote><p><strong>Resumo da seção:</strong> O HTTP é o idioma padrão da camada de aplicação da Web. Ele organiza a troca de mensagens individuais entre programas, permitindo buscar páginas, imagens, vídeos e dados de APIs sem lidar com os detalhes físicos da rede.</p></blockquote>
+<h2 id="2-o-modelo-cliente-servidor-quem-pede-e-quem-responde">2. O Modelo Cliente-Servidor: Quem Pede e Quem Responde</h2>
+<p>A comunicação na Web segue o <strong>modelo cliente-servidor</strong>. Pense em um restaurante: você (o <strong>cliente</strong>) lê o cardápio e faz um pedido ao balcão; a cozinha (o <strong>servidor</strong>) prepara o prato e entrega o resultado.</p>
+<p>No HTTP, essa regra é rigorosa: <strong>o cliente é sempre quem inicia a conversa</strong>. Um servidor web tradicional não envia dados espontaneamente sem antes receber uma solicitação explícita (embora tecnologias complementares como <em>WebSockets</em>, <em>Server-Sent Events</em> e a <em>Push API</em> tenham sido criadas para notificações iniciadas pelo servidor).</p>
+<div class="table-responsive"><table><thead><tr><th>Participante</th><th>O que é na prática</th><th>Papel na comunicação HTTP</th></tr></thead><tbody><tr><td>*<em>Cliente (</em>User-Agent<em>)</em>*</td><td>Geralmente é o navegador web (Chrome, Firefox, Safari), mas pode ser qualquer ferramenta agindo em nome do usuário (como robôs de buscadores ou <code>curl</code>).</td><td>Inicia a conexão e envia as <strong>requisições</strong> (<em>requests</em>) pedindo recursos. Depois, interpreta as respostas e monta a página na tela.</td></tr><tr><td><strong>Servidor</strong></td><td>Um computador (ou conjunto de máquinas trabalhando juntas) que armazena ou gera os documentos e dados solicitados.</td><td>Fica aguardando pedidos. Quando recebe uma requisição, processa e devolve uma <strong>resposta</strong> (<em>response</em>).</td></tr><tr><td><strong>Proxies (Intermediários)</strong></td><td>Computadores e sistemas posicionados no meio do caminho entre o cliente e o servidor na camada de aplicação.</td><td>Repassam mensagens (<em>transparentes</em>) ou as modificam (<em>não transparentes</em>). Fazem cache, filtragem, balanceamento de carga e autenticação.</td></tr></tbody></table></div>
+<h3 id="2-1-o-passo-a-passo-de-uma-sessao-http-tipica">2.1 O passo a passo de uma sessão HTTP típica</h3>
+<ol>
+<li><strong>Estabelecimento da conexão:</strong> O navegador abre uma conexão na camada de transporte — normalmente usando <strong>TCP</strong>. Por padrão, servidores HTTP escutam na <strong>porta 80</strong> (ou portas alternativas como 8000 e 8080).</li>
+<li>*<em>Envio da requisição (</em>Request<em>):<strong> Com a conexão aberta, o cliente envia uma mensagem estruturada contendo uma </strong>linha inicial</em><em> (</em>start-line<em>), <strong>cabeçalhos HTTP</strong> opcionais, uma <strong>linha divisória em branco</strong> e um <strong>corpo</strong> (</em>body*) opcional.</li>
+<li>*<em>Processamento e resposta (</em>Response<em>):<strong> O servidor analisa o pedido e devolve uma mensagem de resposta com um </strong>código de status</em>* de três dígitos (como <code>200</code>, <code>301</code> ou <code>404</code>) junto com os dados solicitados.</li>
+</ol>
+<blockquote><p><strong>Resumo da seção:</strong> No modelo cliente-servidor, o cliente (<em>user-agent</em>) sempre dá o primeiro passo abrindo uma conexão e enviando uma requisição. O servidor processa o pedido e devolve uma resposta com um código de status e os dados.</p></blockquote>
+<h2 id="3-um-protocolo-stateless-sem-memoria-por-que-cada-pedido-e-unico">3. Um Protocolo <em>Stateless</em> (Sem Memória): Por Que Cada Pedido É Único</h2>
+<p>O HTTP é um protocolo <strong>stateless</strong> (sem estado): <strong>cada requisição é completamente isolada das outras</strong>. O servidor não guarda nenhuma lembrança automática de quem você é ou do que pediu segundos antes, mesmo na mesma conexão.</p>
+<h3 id="o-problema-pratico-e-a-solucao-stateless-mas-com-sessoes">O problema prático e a solução: <em>stateless</em>, mas com sessões</h3>
+<p>Se cada requisição é isolada, como um carrinho de compras mantém seus produtos ou como um site sabe que você está logado? A resposta está na máxima da MDN: *<em>o HTTP é </em>stateless<em>, mas não é </em>sessionless<em> (sem sessão)<strong>. Usando cabeçalhos HTTP, foram criados os </strong>Cookies HTTP</em>*:</p>
+<ol>
+<li>Ao fazer login ou acessar um site, o servidor envia na resposta o cabeçalho <code>Set-Cookie</code> com um identificador da sua sessão.</li>
+<li>O navegador salva esse dado localmente.</li>
+<li>Em <strong>todas as requisições seguintes</strong> para aquele domínio, o navegador anexa automaticamente o dado salvo no cabeçalho <code>Cookie</code>.</li>
+</ol>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>HTTP/2.0 200 OK
+Content-Type: text/html
+Set-Cookie: yummy_cookie=chocolate
+Set-Cookie: tasty_cookie=strawberry
+
+GET /sample_page.html HTTP/2.0
+Host: www.example.org
+Cookie: yummy_cookie=chocolate; tasty_cookie=strawberry</code></pre></div>
+<blockquote><p><strong>Resumo da seção:</strong> O HTTP é stateless porque trata cada requisição de forma independente. Para criar sessões contínuas (logins e carrinhos), servidores e navegadores usam cookies por meio dos cabeçalhos Set-Cookie e Cookie.</p></blockquote>
+<h2 id="4-a-linha-do-tempo-do-http-de-uma-linha-simples-a-alta-velocidade">4. A Linha do Tempo do HTTP: De Uma Linha Simples à Alta Velocidade</h2>
+<p>Criado por Tim Berners-Lee e sua equipe entre 1989 e 1991, o HTTP evoluiu através de várias gerações:</p>
+<ul>
+<li><strong>HTTP/0.9 (Protocolo de uma linha):</strong> Requisição com apenas <code>GET /pagina.html</code>, sem cabeçalhos nem códigos de status, retornando apenas HTML puro e fechando a conexão.</li>
+<li><strong>HTTP/1.0:</strong> Introduziu identificação de versão na requisição, códigos de status, cabeçalhos extensíveis (<em>headers</em>) e suporte a múltiplos formatos via <code>Content-Type</code> (tipos MIME). Usava conexões curtas (uma nova conexão TCP por arquivo).</li>
+<li><strong>HTTP/1.1:</strong> Tornou conexões persistentes (<em>keep-alive</em>) o padrão, trouxe o cabeçalho <code>Host</code>, controle avançado de cache e negociação de conteúdo. Ainda sofria com <em>head-of-line blocking</em> na camada HTTP.</li>
+<li><strong>HTTPS (HTTP sobre TLS):</strong> Adicionou criptografia via TLS (<em>Transport Layer Security</em>) sobre o TCP para garantir privacidade e integridade.</li>
+<li><strong>HTTP/2:</strong> Encapsulou mensagens em quadros binários (<em>binary frames</em>), introduziu multiplexação (vários fluxos paralelos em uma única conexão TCP) e compressão de cabeçalhos (HPACK).</li>
+<li><strong>HTTP/3:</strong> Substituiu o TCP pelo protocolo QUIC sobre UDP, eliminando o bloqueio de fila no nível de transporte (perda de pacote afeta apenas o fluxo específico) e reduzindo a latência.</li>
+</ul>
+<div class="table-responsive"><table><thead><tr><th>Versão</th><th>Formato das Mensagens</th><th>Transporte e Conexões</th><th>Principais Marcos</th></tr></thead><tbody><tr><td><strong>HTTP/0.9</strong></td><td>Texto simples (uma única linha)</td><td>TCP; conexão fechada após cada resposta</td><td>Apenas método GET e retorno em HTML puro; sem cabeçalhos nem códigos de status.</td></tr><tr><td><strong>HTTP/1.0</strong></td><td>Texto legível com cabeçalhos</td><td>TCP; conexão curta (uma nova conexão por arquivo)</td><td>Introduziu cabeçalhos extensíveis, códigos de status, versão na requisição e <code>Content-Type</code> (MIME types).</td></tr><tr><td><strong>HTTP/1.1</strong></td><td>Texto legível com cabeçalhos</td><td>TCP; conexões persistentes (<em>keep-alive</em>)</td><td>Reduziu o custo de novas conexões TCP; trouxe cabeçalho <code>Host</code>, cache avançado e negociação de conteúdo.</td></tr><tr><td><strong>HTTP/2</strong></td><td>Binário (encapsulado em quadros)</td><td>TCP; conexão única multiplexada</td><td>Múltiplos fluxos paralelos em uma só conexão e compressão de cabeçalhos (HPACK).</td></tr><tr><td><strong>HTTP/3</strong></td><td>Binário (mesma semântica HTTP)</td><td>QUIC sobre UDP; fluxos independentes</td><td>Elimina o bloqueio de fila no TCP: perda de pacote afeta apenas o fluxo específico; menor latência.</td></tr></tbody></table></div>
+<blockquote><p><strong>Resumo da seção:</strong> O HTTP evoluiu de um comando simples de uma linha (HTTP/0.9) para um protocolo flexível com cabeçalhos (HTTP/1.0 e HTTP/1.1), chegando à multiplexação binária (HTTP/2) e transporte independente sobre QUIC/UDP (HTTP/3).</p></blockquote>
+<h2 id="5-como-tudo-se-conecta-na-pratica">5. Como Tudo Se Conecta na Prática</h2>
+<ol>
+<li><strong>Modelo cliente-servidor:</strong> O navegador (<em>user-agent</em>) abre uma conexão e envia uma requisição HTTP pedindo a página inicial.</li>
+<li><strong>Intermediários e resposta:</strong> A requisição pode passar por proxies até o servidor, que devolve <code>200 OK</code> e o HTML.</li>
+<li><strong>Reaproveitamento da conexão:</strong> Ao ler o HTML, o navegador busca CSS, JS e imagens usando conexões persistentes (HTTP/1.1) ou fluxos multiplexados (HTTP/2 e HTTP/3).</li>
+<li><strong>Estado sobre base stateless:</strong> Ao adicionar um item ao carrinho, o servidor responde com <code>Set-Cookie</code>, e o navegador devolve <code>Cookie</code> nas páginas seguintes.</li>
+</ol>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 01</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="http" data-module-id="modulo-01"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-primary">Próximo: Módulo 02 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {"module_id": "modulo-01", "questions": [{"question": "Qual é o papel principal do HTTP na arquitetura de rede da Web?", "options": ["Garantir a entrega física dos pacotes pelos cabos e roteadores sem perda", "Atuar na camada de aplicação definindo como requisições e respostas são escritas e interpretadas", "Criptografar automaticamente todos os pacotes UDP na camada de transporte", "Substituir o protocolo TCP no roteamento entre redes locais"], "answer": 1, "explanation": "O HTTP vive na camada de aplicação e define o formato e a semântica das mensagens de pedido e resposta, delegando o transporte confiável às camadas inferiores (como TCP)."}, {"question": "No modelo cliente-servidor padrão do HTTP, quem inicia a comunicação?", "options": ["O servidor web, enviando atualizações assim que um dado muda", "O proxy transparente no meio da rede", "O cliente (User-Agent), como o navegador web", "O banco de dados conectado à porta 80"], "answer": 2, "explanation": "No HTTP clássico, a regra é rigorosa: o cliente (User-Agent) é sempre quem abre a conexão e envia a requisição inicial."}, {"question": "Qual porta padrão um servidor HTTP tradicional utiliza quando nenhuma porta é especificada na URL?", "options": ["Porta 22", "Porta 53", "Porta 80", "Porta 8080"], "answer": 2, "explanation": "Por padrão, servidores HTTP escutam na porta 80 (enquanto portas como 8000 ou 8080 são usadas como alternativas em desenvolvimento)."}, {"question": "O que significa afirmar que o HTTP é um protocolo stateless?", "options": ["Que ele não consegue transportar imagens ou vídeos, apenas texto", "Que cada requisição é tratada de forma isolada, sem memória automática entre pedidos", "Que o servidor nunca responde com códigos de status", "Que apenas uma requisição pode ser feita por dia pelo mesmo navegador"], "answer": 1, "explanation": "Ser stateless significa que o servidor não guarda estado/memória automática entre duas requisições distintas, mesmo que ocorram na mesma conexão."}, {"question": "Como a Web resolve o paradoxo de o HTTP ser stateless, mas ainda assim permitir carrinhos de compras e logins?", "options": ["Mantendo uma conexão TCP permanente por anos para cada visitante", "Usando Cookies HTTP através dos cabeçalhos Set-Cookie e Cookie", "Enviando a senha do usuário na request-line de cada página", "Desativando o modelo cliente-servidor"], "answer": 1, "explanation": "O HTTP é stateless, mas não sessionless: o servidor envia Set-Cookie e o navegador devolve o identificador via cabeçalho Cookie nas requisições seguintes."}, {"question": "Por que o HTTP/0.9 ficou conhecido como o 'protocolo de uma linha'?", "options": ["Porque a resposta inteira vinha em uma única linha de JSON", "Porque a requisição continha apenas o comando GET seguido do caminho, sem cabeçalhos nem códigos de status", "Porque só funcionava em conexões de linha discada", "Porque permitia apenas um usuário conectado por servidor"], "answer": 1, "explanation": "No HTTP/0.9 não havia versão, headers ou status codes: o cliente enviava apenas algo como GET /pagina.html e recebia HTML puro."}, {"question": "Qual recurso fundamental foi introduzido no HTTP/1.1 para corrigir a lentidão de abrir uma nova conexão TCP por arquivo no HTTP/1.0?", "options": ["Transporte nativo sobre UDP", "Conexões persistentes (keep-alive) como comportamento padrão", "Remoção completa dos cabeçalhos HTTP", "Substituição do HTML por quadros binários"], "answer": 1, "explanation": "O HTTP/1.1 tornou as conexões persistentes (keep-alive) o padrão, permitindo reaproveitar a mesma conexão TCP para baixar HTML, CSS, JS e imagens."}, {"question": "Qual é a principal inovação estrutural do HTTP/2 em relação ao HTTP/1.1?", "options": ["Troca do TCP pelo protocolo QUIC sobre UDP", "Encapsulamento em quadros binários com multiplexação de múltiplos fluxos em uma única conexão TCP", "Eliminação dos métodos POST e GET", "Obrigatoriedade de abrir 6 conexões paralelas por imagem"], "answer": 1, "explanation": "O HTTP/2 passou a usar quadros binários, multiplexação (vários fluxos simultâneos na mesma conexão TCP) e compressão de cabeçalhos HPACK."}, {"question": "Qual problema do HTTP/2 motivou a criação do HTTP/3 sobre QUIC/UDP?", "options": ["O HTTP/2 não suportava cabeçalhos de resposta", "A perda de um pacote TCP no HTTP/2 bloqueava todos os fluxos multiplexados naquela conexão", "O HTTP/2 não funcionava com HTTPS/TLS", "O HTTP/2 só aceitava arquivos de até 4 KB"], "answer": 1, "explanation": "Como o HTTP/2 ainda usava uma única conexão TCP, uma perda de pacote parava todos os streams; o HTTP/3 usa QUIC sobre UDP para ter fluxos verdadeiramente independentes."}, {"question": "Qual é a função dos Proxies na comunicação HTTP?", "options": ["Substituir o navegador como único User-Agent válido", "Atuar como intermediários na camada de aplicação para cache, filtragem, balanceamento de carga ou autenticação", "Converter pacotes HTTP/3 de volta para HTTP/0.9", "Gerar certificados TLS automaticamente no cliente"], "answer": 1, "explanation": "Proxies são sistemas intermediários entre cliente e servidor que podem repassar ou modificar mensagens para fazer cache, balanceamento de carga, filtragem e logging."}]};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "http",
+    "badge": "Redes & Web",
+    "title": "HTTP: Da Base à Prática na Web",
+    "description": "Curso completo baseado nos guias da MDN cobrindo fundamentos, anatomia de mensagens, TCP/keep-alive, negociação de conteúdo, status codes e cookies.",
+    "totalModules": 4,
+    "entryUrl": "courses/http/modulo-01.html"
+  },
+  {
+    "id": "arquitetura-computadores",
+    "badge": "Arquitetura de Computadores",
+    "title": "Fundamentos de Computação",
+    "description": "Do bit e portas lógicas à construção da ALU, memória sequencial, linguagem de máquina Hack, CPU e Assembler (baseado em Nand2Tetris).",
+    "totalModules": 6,
+    "entryUrl": "courses/fundamentos-computacao/modulo-01.html"
+  }
+]

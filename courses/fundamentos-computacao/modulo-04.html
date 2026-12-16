@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 4: Linguagem de Máquina e Programação em Baixo Nível — Nand to Tetris e Code</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Arquitetura de Computadores</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Portas Lógicas e Álgebra Booleana</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Aritmética Binária e ALU</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Lógica Sequencial, Clock e Memória</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="active">
+	    <span>04. Linguagem de Máquina e Assembly Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Arquitetura e Construção da CPU Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Construção do Assembler</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Nesta Página</div>
+      <ul class="toc-list">
+	<li><a href="#binario-assembly-mnemonicos">Linguagem Binária, Assembly e Mnemônicos</a></li>
+	<li><a href="#palco-programador-hack">Memórias e os Registradores D, A e M</a></li>
+	<li><a href="#anatomia-instrucoes-hack">A-instruction e C-instruction</a></li>
+	<li><a href="#saltos-loops-simbolos">Saltos, Loops e Símbolos</a></li>
+	<li><a href="#es-mapeada-memoria-ponteiros">E/S Mapeada em Memória e Ponteiros</a></li>
+	<li><a href="#dicas-praticas-autoavaliacao">Dicas Práticas e Autoavaliação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-03.html" class="btn btn-outline">← Anterior: Módulo 03</a>
+	  <a href="modulo-05.html" class="btn btn-primary">Próximo: Módulo 05 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 04</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p class="video-description">
+	    Visão geral sobre linguagem de máquina Hack, registradores A, D e M, instruções A e C, saltos condicionais, símbolos e E/S mapeada em memória (tela e teclado).
+	  </p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-04.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p class="video-note">
+	    Para reproduzir o vídeo localmente sem depender de <code>builder.py</code>, salve o arquivo de resumo em <code>videos/modulo-04.mp4</code> na mesma pasta deste módulo.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-4-linguagem-de-maquina">Módulo 4: Linguagem de Máquina e Programação em Baixo Nível</h1>
+	  <p>
+	    Nos três primeiros módulos, construímos todas as peças essenciais de um computador: portas lógicas, a ALU e a memória RAM. Antes de unir essas peças na montagem final da CPU (Módulo 5), fazemos uma pausa estratégica na construção do hardware para responder a uma pergunta decisiva: <strong>como o software conversa com o silício?</strong>
+	  </p>
+	  <p>
+	    A ponte entre os dois mundos é a <strong>linguagem de máquina</strong> — o conjunto exato de instruções em 0s e 1s que o processador entende e executa. Neste módulo, você verá como instruções simbólicas (<em>assembly</em>) se traduzem em códigos binários, como um único registrador de endereço comanda memória e saltos de execução, e como programas simples controlam tela e teclado diretamente pelos endereços de memória.
+	  </p>
+
+	  <h2 id="binario-assembly-mnemonicos">1. Da Eletricidade ao Código: Linguagem Binária, Assembly e Mnemônicos</h2>
+	  <p>
+	    Em sua essência, uma linguagem de máquina é um contrato formal entre hardware e software para manipular a <strong>memória</strong> usando um <strong>processador</strong> e um conjunto de <strong>registradores</strong> (células de armazenamento ultrarrápidas dentro da CPU). Embora o processador só enxergue sequências de bits — como instruções de 16 bits no computador Hack ou códigos de operação hexadecimais como <code>46h</code>, <code>83h</code> e <code>C3h</code> no microprocessador Intel 8080 descrito por Charles Petzold em <em>Code</em> —, programar diretamente em binário é lento e propenso a erros.
+	  </p>
+	  <p>
+	    Para resolver isso, toda linguagem de máquina possui duas representações equivalentes: a <strong>forma binária</strong>, executada pelo hardware, e a <strong>forma simbólica</strong>, chamada de <strong>linguagem <em>assembly</em></strong>. Em vez de decorar cadeias de bits, o programador escreve abreviações fáceis de lembrar chamadas <strong>mnemônicos</strong> (termo que, em latim, designa um padrão de letras criado para ajudar a lembrar algo), como <code>ADD E</code> ou <code>MOV B,M</code> no 8080, ou <code>D=M+1</code> na plataforma Hack.
+	  </p>
+	  <p>
+	    A tabela abaixo resume as diferenças entre programar diretamente em código de máquina e usar a notação simbólica:
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Aspecto</th>
+		  <th>Código de Máquina (Binário)</th>
+		  <th>Linguagem Assembly (Simbólica)</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>Formato</td>
+		  <td>Sequências puras de 0s e 1s (ou bytes hexadecimais).</td>
+		  <td>Mnemônicos legíveis, rótulos de salto e variáveis simbólicas.</td>
+		</tr>
+		<tr>
+		  <td>Quem entende</td>
+		  <td>Diretamente o hardware da CPU.</td>
+		  <td>Seres humanos; precisa ser traduzida por um <em>assembler</em>.</td>
+		</tr>
+		<tr>
+		  <td>Manutenção de saltos</td>
+		  <td>Exige recalcular endereços na mão (<em>hand-assembling</em>).</td>
+		  <td>Usa nomes simbólicos como <code>(LOOP)</code>, recalculados automaticamente.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <p>
+	    Como observa Petzold em <em>Code</em>, nos primórdios da computação era comum escrever o programa em <em>assembly</em> no papel e fazer o <strong><em>hand-assembling</em></strong> — traduzir cada mnemônico para bytes usando tabelas de referência. O maior pesadelo desse processo eram as instruções de salto (<code>JMP</code> ou <code>CALL</code>), porque adicionar ou remover uma única linha deslocava todos os endereços seguintes. A solução natural foi criar um programa tradutor chamado <strong><em>assembler</em></strong>, que lê um arquivo de texto simbólico (<code>.asm</code>) e gera o código binário executável (<code>.hack</code>).
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A linguagem <em>assembly</em> não é uma linguagem "de alto nível": cada instrução simbólica corresponde diretamente a uma única instrução binária da CPU, apenas trocando números opacos por mnemônicos e nomes legíveis.</p>
+	  </blockquote>
+
+	  <h2 id="palco-programador-hack">2. O Palco do Programador Hack: Memórias e os Registradores D, A e M</h2>
+	  <p>
+	    Para escrever programas em linguagem de máquina Hack (<em>The Elements of Computing Systems</em> / <em>Nand to Tetris</em>), não precisamos pensar em portas Nand ou DFFs; enxergamos apenas um modelo simplificado com duas memórias separadas e três registradores de 16 bits:
+	  </p>
+	  <ul>
+	    <li><strong>Memória de Dados (<code>RAM</code>):</strong> Dispositivo de leitura e escrita onde ficam variáveis, <em>arrays</em> e resultados intermediários.</li>
+	    <li><strong>Memória de Instruções (<code>ROM</code>):</strong> Dispositivo somente de leitura onde o programa binário é carregado para execução, começando no endereço 0.</li>
+	    <li><strong>Registrador <code>D</code> (<em>Data</em>):</strong> Armazena um único valor de 16 bits para cálculos na ALU.</li>
+	    <li><strong>Registrador <code>A</code> (<em>Address</em>):</strong> Um registrador trabalhador com dupla função — serve tanto para guardar dados (é a <strong>única</strong> forma de inserir uma constante numérica no computador Hack) quanto para apontar endereços na RAM e na ROM.</li>
+	    <li><strong>Registrador Virtual <code>M</code> (<em>Memory</em>):</strong> Representa a célula da memória de dados atualmente selecionada pelo valor de <code>A</code>, isto é, <code>M</code> significa sempre <code>RAM[A]</code>.</li>
+	  </ul>
+
+	  <h3 id="acesso-memoria-dois-passos">Por Que Acessar a Memória Exige Dois Passos?</h3>
+	  <p>
+	    Muitas arquiteturas tradicionais permitem escrever uma operação e um endereço na mesma instrução. No Hack, porém, cada instrução tem exatamente <strong>16 bits</strong> de largura, enquanto um endereço de memória precisa de <strong>15 bits</strong>. Como não há espaço para empacotar um código de operação completo e um endereço de 15 bits dentro da mesma palavra de 16 bits, <em>Nand to Tetris</em> descreve a linguagem Hack como uma arquitetura de <strong>"1/2 endereço"</strong>.
+	  </p>
+	  <p>
+	    Por causa dessa restrição física, toda operação envolvendo memória ocorre em dois passos: primeiro executamos <code>@xxx</code> para carregar o endereço <code>xxx</code> no registrador <code>A</code>; em seguida, executamos uma instrução de cálculo sobre <code>M</code>. Ao executar <code>@xxx</code>, o hardware realiza dois efeitos colaterais simultâneos: seleciona <code>RAM[xxx]</code> como <code>M</code> e seleciona <code>ROM[xxx]</code> como próxima instrução potencial. Cabe à instrução seguinte aproveitar um desses efeitos e ignorar o outro. Por exemplo, para copiar o valor de <code>RAM[200]</code> para <code>RAM[100]</code>, escrevemos:
+	  </p>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>asm</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>@200    // A = 200 (M passa a apontar para RAM[200])
+D=M     // D = RAM[200]
+@100    // A = 100 (M passa a apontar para RAM[100])
+M=D     // RAM[100] = D</code></pre>
+	  </div>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> No computador Hack, o registrador <code>A</code> é a chave-mestra: ele tanto traz constantes numéricas para dentro da CPU quanto aponta qual endereço da RAM (<code>M</code>) ou da ROM será usado pela instrução seguinte.</p>
+	  </blockquote>
+
+	  <h2 id="anatomia-instrucoes-hack">3. A Anatomia das Duas Instruções Hack: A-instruction e C-instruction</h2>
+	  <p>
+	    Toda a linguagem de máquina Hack se resume a apenas <strong>dois tipos de instrução</strong> de 16 bits, diferenciados pelo bit mais à esquerda (o <em>op-code</em>): <code>0</code> identifica uma instrução de endereço (<em>A-instruction</em>) e <code>1</code> identifica uma instrução de computação (<em>C-instruction</em>).
+	  </p>
+	  <p>
+	    A tabela a seguir compara a estrutura simbólica e binária dessas duas instruções:
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Tipo</th>
+		  <th>Sintaxe Simbólica</th>
+		  <th>Formato Binário (16 bits)</th>
+		  <th>Função Principal</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><code>A-instruction</code></td>
+		  <td><code>@xxx</code> (0 a 32767 ou símbolo)</td>
+		  <td><code>0vvvvvvvvvvvvvvv</code></td>
+		  <td>Carrega a constante de 15 bits <code>v...v</code> no registrador <code>A</code>.</td>
+		</tr>
+		<tr>
+		  <td><code>C-instruction</code></td>
+		  <td><code>dest = comp ; jump</code></td>
+		  <td><code>111accccccdddjjj</code></td>
+		  <td>Calcula <code>comp</code> na ALU, grava em <code>dest</code> e decide se salta (<code>jump</code>).</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h3 id="a-instruction">A Instrução de Endereço (A-instruction)</h3>
+	  <p>
+	    Na sintaxe <code>@xxx</code>, o valor <code>xxx</code> é convertido em um número binário não negativo de 15 bits e colocado no registrador <code>A</code> (por exemplo, <code>@5</code> torna-se <code>0000000000000101</code>). Ela cumpre três papéis fundamentais no programa: inserir uma constante numérica, preparar <code>A</code> para que uma <em>C-instruction</em> seguinte leia ou escreva em <code>M</code> (<code>RAM[A]</code>), ou preparar <code>A</code> com o endereço de destino de um salto na ROM.
+	  </p>
+
+	  <h3 id="c-instruction">A Instrução de Computação (C-instruction)</h3>
+	  <p>
+	    A <em>C-instruction</em> responde simultaneamente a três perguntas por meio de seus campos <code>comp</code> (obrigatório), <code>dest</code> (opcional, omitindo o <code>=</code> se vazio) e <code>jump</code> (opcional, omitindo o <code>;</code> se vazio):
+	  </p>
+	  <ol>
+	    <li><strong>O que calcular (<code>comp</code> — bits <code>acccccc</code>):</strong> A primeira entrada da ALU vem sempre do registrador <code>D</code>. A segunda entrada vem do registrador <code>A</code> quando o bit <code>a == 0</code>, ou de <code>M</code> quando <code>a == 1</code>. Os seis bits <code>cccccc</code> correspondem diretamente aos seis bits de controle da ALU que construímos no Módulo 2, permitindo 28 operações documentadas (como <code>0</code>, <code>1</code>, <code>-1</code>, <code>D+1</code>, <code>D+A</code>, <code>D+M</code>, <code>D&amp;A</code>, <code>D|M</code>).</li>
+	    <li><strong>Onde guardar (<code>dest</code> — bits <code>ddd</code>):</strong> Os três bits <code>ddd</code> indicam se a saída da ALU deve ser armazenada em <code>A</code>, <code>D</code> e/ou <code>M</code> — sendo possível gravar em zero, um, dois ou até nos três destinos ao mesmo tempo (como <code>DM=M+1</code>).</li>
+	    <li><strong>Para onde ir depois (<code>jump</code> — bits <code>jjj</code>):</strong> Os três bits <code>jjj</code> testam se o resultado calculado pela ALU é negativo, zero ou positivo. Se a condição escolhida for verdadeira, o <code>PC</code> (Contador de Programa) salta para o endereço guardado em <code>A</code>; caso contrário, avança normalmente para a próxima instrução.</li>
+	  </ol>
+	  <p>
+	    Para visualizar a tradução completa em binário, considere incrementar <code>RAM[7]</code> e salvar o novo valor em <code>D</code> e <code>RAM[7]</code>: primeiro <code>@7</code> (<code>0000000000000111</code>) seleciona o endereço 7, e depois <code>DM=M+1</code> (<code>1111110111011000</code>) ativa <code>a=1</code> (para usar <code>M</code>), <code>cccccc=110111</code> (operação <code>+1</code> sobre a segunda entrada), <code>ddd=011</code> (gravar em <code>D</code> e <code>M</code>) e <code>jjj=000</code> (sem salto).
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Enquanto processadores comerciais têm dezenas ou centenas de formatos de instrução, o Hack concentra todo o controle da ALU, dos registradores e dos saltos em uma única <em>C-instruction</em> de 16 bits.</p>
+	  </blockquote>
+
+	  <h2 id="saltos-loops-simbolos">4. Saltos, Loops e Símbolos: Dando Inteligência ao Fluxo do Programa</h2>
+	  <p>
+	    Por padrão, a CPU busca e executa as instruções da ROM em ordem sequencial (0, 1, 2, ...). Para implementar decisões (<code>if/else</code>) e repetições (<code>while/for</code>), a linguagem de máquina utiliza instruções de <strong>desvio (<em>branching</em> ou <em>jump</em>)</strong>, alterando o valor do Contador de Programa (<code>PC</code>).
+	  </p>
+	  <p>
+	    Tanto no Hack quanto no Intel 8080 de <em>Code</em>, os desvios dividem-se em duas categorias guiadas pelas sinalizações da ALU (como <code>zr</code> e <code>ng</code> no Hack, ou as <em>flags</em> <em>Zero</em>, <em>Carry</em> e <em>Sign</em> no 8080):
+	  </p>
+	  <ul>
+	    <li><strong>Salto Incondicional (<code>JMP</code>):</strong> Sempre altera o <code>PC</code> para o endereço desejado. No Hack, como o campo <code>comp</code> é obrigatório, a convenção é escrever <code>@destino</code> seguido de <code>0;JMP</code> (calcula 0 apenas para cumprir a sintaxe e salta sempre). No 8080, a instrução equivalente é <code>JMP addr</code> (<code>C3h</code>).</li>
+	    <li><strong>Saltos Condicionais:</strong> Só saltam se o resultado da ALU satisfizer uma condição numérica. No Hack, existem seis mnemônicos de salto condicional: <code>JGT</code> (&gt; 0), <code>JEQ</code> (= 0), <code>JGE</code> (≥ 0), <code>JLT</code> (&lt; 0), <code>JNE</code> (≠ 0) e <code>JLE</code> (≤ 0). Por exemplo, testar <code>if D == 0 goto 52</code> escreve-se <code>@52</code> seguido de <code>D;JEQ</code>. No 8080, Petzold mostra equivalentes diretos baseados em <em>flags</em>, como <code>JZ</code> (salta se zero), <code>JNZ</code> (se não zero), <code>JP</code> (se positivo) e <code>JM</code> (se negativo).</li>
+	  </ul>
+
+	  <h3 id="simbolos-rotulos-variaveis">Símbolos, Rótulos e Variáveis no Assembly Hack</h3>
+	  <p>
+	    Para evitar que o programador precise contar linhas da ROM ou memorizar endereços físicos da RAM, o <em>assembly</em> Hack oferece três tipos de símbolos resolvidos automaticamente pelo <em>assembler</em>:
+	  </p>
+	  <ol>
+	    <li><strong>Símbolos Pré-definidos:</strong> <code>R0</code> até <code>R15</code> representam os endereços 0 a 15 da RAM (funcionando como "registradores virtuais" de trabalho); <code>SP</code>, <code>LCL</code>, <code>ARG</code>, <code>THIS</code> e <code>THAT</code> representam 0 a 4 (usados nos módulos de máquina virtual e compilador); e <code>SCREEN</code> (16384 ou <code>4000h</code>) e <code>KBD</code> (24576 ou <code>6000h</code>) apontam para os dispositivos de vídeo e teclado.</li>
+	    <li><strong>Símbolos de Rótulo (<code>(XXX)</code>):</strong> Escritos por convenção em maiúsculas, como <code>(LOOP)</code> ou <code>(END)</code>, são pseudo-instruções que não geram código binário — apenas marcam o endereço na ROM da próxima instrução, permitindo escrever <code>@LOOP</code> e <code>0;JMP</code> mesmo antes de o rótulo ser declarado.</li>
+	    <li><strong>Símbolos de Variável (<code>@nome</code>):</strong> Escritos por convenção em minúsculas, como <code>@i</code>, <code>@sum</code> ou <code>@n</code>. Qualquer símbolo que não seja pré-definido nem declarado entre parênteses é tratado pelo <em>assembler</em> como uma variável e recebe automaticamente um endereço livre na RAM a partir da posição 16.</li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Os saltos condicionais baseados nas saídas da ALU transformam uma lista estática de instruções em algoritmos dinâmicos com decisões e laços, enquanto rótulos e variáveis libertam o programador de gerenciar endereços numéricos à mão.</p>
+	  </blockquote>
+
+	  <h2 id="es-mapeada-memoria-ponteiros">5. E/S Mapeada em Memória (Memory-Mapped I/O) e Ponteiros</h2>
+	  <p>
+	    Como um programa em linguagem de máquina desenha pixels na tela ou lê uma tecla pressionada se a CPU só sabe ler e escrever na memória? A solução usada pela plataforma Hack — e amplamente adotada na computação real — é a <strong>E/S mapeada em memória (<em>Memory-Mapped I/O</em>)</strong>: certos blocos de endereços da memória de dados não guardam variáveis comuns, mas estão ligados fisicamente à tela e ao teclado.
+	  </p>
+	  <p>
+	    Na memória de dados do Hack, os periféricos ocupam posições fixas logo acima dos 16K de RAM geral (0 a 16.383):
+	  </p>
+	  <ul>
+	    <li><strong>Tela (<code>Screen</code> — endereços 16.384 a 24.575, símbolo <code>SCREEN</code>):</strong> É um mapa de memória de 8K registradores de 16 bits que controla uma tela física de <strong>256 linhas por 512 colunas</strong> (131.072 pixels em preto e branco). Cada palavra de 16 bits controla 16 pixels horizontais consecutivos: o pixel na linha <em>r</em> (0 ≤ <em>r</em> ≤ 255) e coluna <em>c</em> (0 ≤ <em>c</em> ≤ 511) corresponde ao bit <code>c % 16</code> (contado do LSB para o MSB) do registrador <code>Screen[r * 32 + c / 16]</code>. Escrever <code>-1</code> (<code>1111111111111111</code> em complemento de dois) em uma palavra pinta os 16 pixels de preto; escrever <code>0</code> pinta todos de branco.</li>
+	    <li><strong>Teclado (<code>Keyboard</code> — endereço 24.576, símbolo <code>KBD</code>):</strong> Funciona como um registrador somente de leitura de 16 bits. Enquanto uma tecla estiver pressionada no teclado físico, esse endereço emite o código de 16 bits correspondente ao caractere; quando nenhuma tecla está pressionada, emite <code>0</code>.</li>
+	  </ul>
+
+	  <h3 id="ponteiros-desafios-modulo-4">Ponteiros e os Desafios Práticos do Módulo 4</h3>
+	  <p>
+	    Para percorrer sequências na memória — como preencher um <em>array</em> ou pintar todos os 8.192 registradores da tela —, o <em>assembly</em> Hack usa o idioma de <strong>ponteiros</strong>. Como ilustrado no exemplo <code>PointerDemo</code> de <em>Nand to Tetris</em>, somar um endereço base (como <code>R0</code> ou <code>SCREEN</code>) a um deslocamento <code>n</code> e guardar o resultado diretamente em <code>A</code> (<code>A=D+M</code>) permite que a instrução seguinte (<code>M=-1</code>) modifique dinamicamente qualquer posição calculada em tempo de execução.
+	  </p>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>asm</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>// Exemplo de ponteiro: escreve -1 (16 pixels pretos) em SCREEN + i
+@SCREEN
+D=A         // D = endereço base da tela (16384)
+@i
+A=D+M       // A = SCREEN + i (ponteiro calculado)
+M=-1        // Pinta 16 pixels de preto na posição apontada</code></pre>
+	  </div>
+	  <p>
+	    O Projeto 4 consolida todo o módulo em dois programas testados no <strong>CPU Emulator</strong> (simulador visual que exibe ROM, RAM, A, D, PC, ALU, tela e teclado):
+	  </p>
+	  <ol>
+	    <li><strong><code>Mult.asm</code>:</strong> Calcula o produto <code>R0 * R1</code> por meio de somas repetidas em um laço e armazena o resultado em <code>R2</code>.</li>
+	    <li><strong><code>Fill.asm</code>:</strong> Executa um laço infinito que lê continuamente o endereço <code>KBD</code>; se qualquer tecla estiver pressionada (<code>KBD != 0</code>), preenche toda a área da <code>SCREEN</code> de preto; se nenhuma tecla estiver pressionada (<code>KBD == 0</code>), limpa toda a tela de branco.</li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Com E/S mapeada em memória e manipulação de ponteiros via registrador <code>A</code>, a CPU não precisa de instruções especiais para vídeo ou teclado: desenhar na tela resume-se a escrever números em endereços específicos da RAM.</p>
+	  </blockquote>
+
+	  <h2 id="dicas-praticas-autoavaliacao">6. Dicas Práticas de Programação em Assembly Hack e Autoavaliação</h2>
+	  <p>
+	    Ao escrever e depurar seus programas <code>.asm</code> no simulador do Módulo 4, três cuidados evitam os erros mais comuns:
+	  </p>
+	  <ol>
+	    <li><strong>Atenção a maiúsculas e minúsculas (<em>case-sensitive</em>):</strong> A linguagem Hack diferencia letras maiúsculas de minúsculas. Escrever <code>@foo</code> em uma linha e <code>@Foo</code> em outra faz o <em>assembler</em> criar duas variáveis diferentes em endereços distintos da RAM.</li>
+	    <li><strong>Nunca misture <code>M</code> e salto com o mesmo <code>A</code>:</strong> Como o registrador <code>A</code> seleciona tanto <code>RAM[A]</code> (<code>M</code>) quanto <code>ROM[A]</code> (destino de salto), uma <em>C-instruction</em> que executa um salto condicional ou incondicional não deve referenciar <code>M</code> na mesma linha. Sempre carregue o endereço de salto com <code>@ROTULO</code> imediatamente antes do comando de <em>jump</em>.</li>
+	    <li><strong>Lembre-se de que <code>+</code> e <code>=</code> não são álgebra livre:</strong> Em <em>C-instructions</em>, expressões como <code>D=M+1</code> são mnemônicos fixos da tabela da linguagem, e não fórmulas matemáticas arbitrárias; portanto, apenas as 28 combinações especificadas no campo <code>comp</code> são válidas.</li>
+	  </ol>
+
+	  <h3 id="perguntas-rapidas">Perguntas Rápidas para Conferir seu Entendimento</h3>
+	  <p>
+	    Antes de avançar para o Módulo 5 (Arquitetura de Computadores e Construção da CPU Hack), teste seu domínio do Módulo 4 respondendo às quatro questões abaixo e compare com o gabarito:
+	  </p>
+	  <ol>
+	    <li><strong>Por que a linguagem de máquina Hack precisa de duas instruções (<code>@addr</code> seguida de uma <em>C-instruction</em>) para ler ou gravar um valor na memória?</strong></li>
+	    <li><strong>Quais são as três funções distintas da <em>A-instruction</em> (<code>@xxx</code>) em um programa Hack?</strong></li>
+	    <li><strong>Como um programa em <em>assembly</em> Hack sabe que o usuário pressionou uma tecla e onde ele deve escrever para acender pixels na tela?</strong></li>
+	    <li><strong>Se um programador declarar o rótulo <code>(FIM)</code> e criar a variável <code>@cont</code>, em que memórias (<code>ROM</code> ou <code>RAM</code>) o <em>assembler</em> resolverá cada um desses símbolos?</strong></li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção — Gabarito resumido:</strong> (1) Porque cada instrução tem 16 bits e um endereço precisa de 15 bits, não havendo espaço para colocar o endereço e os códigos de operação na mesma palavra ("arquitetura de 1/2 endereço"). (2) Inserir uma constante numérica no registrador <code>A</code>, selecionar um endereço de RAM (<code>M</code>) para a próxima instrução, ou selecionar um endereço de ROM para um salto. (3) Lendo o endereço mapeado do teclado (<code>KBD = 24576</code>, que retorna 0 se nenhuma tecla estiver pressionada) e escrevendo palavras de 16 bits nos endereços da tela (<code>SCREEN = 16384</code> até <code>24575</code>). (4) O rótulo <code>(FIM)</code> é resolvido para um endereço da ROM (o da instrução seguinte), enquanto a variável <code>@cont</code> é alocada pelo <em>assembler</em> em um endereço livre da RAM a partir da posição 16.</p>
+	  </blockquote>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 04</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="arquitetura-computadores" data-module-id="modulo-04"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-03.html" class="btn btn-outline">← Anterior: Módulo 03</a>
+	  <a href="modulo-05.html" class="btn btn-primary">Próximo: Módulo 05 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-04",
+      "questions": [
+	{
+	  "question": "Por que o acesso à memória de dados no computador Hack exige duas instruções (@addr seguida de uma C-instruction)?",
+	  "options": [
+	    "Porque cada instrução tem 16 bits e um endereço exige 15 bits, não cabendo código de operação e endereço na mesma palavra",
+	    "Porque a RAM do Hack só aceita leituras em ciclos pares de clock",
+	    "Porque o registrador D não consegue se comunicar diretamente com a ALU",
+	    "Porque as instruções de máquina do Hack possuem largura fixa de 8 bits"
+	  ],
+	  "answer": 0,
+	  "explanation": "Na arquitetura de '1/2 endereço' do Hack, 15 dos 16 bits da A-instruction são ocupados pelo próprio endereço, exigindo uma segunda instrução para operar sobre M."
+	},
+	{
+	  "question": "Na linguagem de máquina Hack, o que o registrador virtual M representa?",
+	  "options": [
+	    "A instrução atual armazenada na ROM no endereço D",
+	    "A célula da memória de dados RAM[A] atualmente selecionada pelo registrador A",
+	    "O registrador interno que armazena o resultado de multiplicações da ALU",
+	    "O contador de programa (PC) incrementado em uma unidade"
+	  ],
+	  "answer": 1,
+	  "explanation": "M sempre referencia a palavra de 16 bits da memória de dados localizada no endereço contido no registrador A (RAM[A])."
+	},
+	{
+	  "question": "Qual bit diferencia uma A-instruction de uma C-instruction no código binário de 16 bits do Hack?",
+	  "options": [
+	    "O bit menos significativo (LSB): 0 para C-instruction e 1 para A-instruction",
+	    "Os três bits finais jjj: 000 para A-instruction",
+	    "O bit mais à esquerda (MSB / op-code): 0 para A-instruction e 1 para C-instruction",
+	    "O bit a da ALU: 0 para A-instruction e 1 para C-instruction"
+	  ],
+	  "answer": 2,
+	  "explanation": "O op-code (bit 15, mais à esquerda) é 0 nas A-instructions (0vvvvvvvvvvvvvvv) e 1 nas C-instructions (111accccccdddjjj)."
+	},
+	{
+	  "question": "Na estrutura binária 111accccccdddjjj de uma C-instruction, qual é a função do bit 'a'?",
+	  "options": [
+	    "Indicar se o resultado será gravado no registrador A",
+	    "Ativar o reset do Contador de Programa",
+	    "Definir se o salto será condicional ou incondicional",
+	    "Selecionar se a segunda entrada da ALU virá do registrador A (a=0) ou de M (a=1)"
+	  ],
+	  "answer": 3,
+	  "explanation": "Na ALU do Hack, a primeira entrada é sempre D, enquanto o bit 'a' escolhe entre A (a=0) e M (a=1) para a segunda entrada."
+	},
+	{
+	  "question": "Qual sequência de instruções assembly realiza um salto incondicional para o rótulo (LOOP) no Hack?",
+	  "options": [
+	    "@LOOP seguido de 0;JMP",
+	    "JMP @LOOP",
+	    "D=LOOP;JMP",
+	    "@LOOP seguido de M;JEQ"
+	  ],
+	  "answer": 0,
+	  "explanation": "Como o campo comp é obrigatório na C-instruction, carrega-se o destino com @LOOP e executa-se 0;JMP."
+	},
+	{
+	  "question": "Onde o assembler Hack aloca uma nova variável simbólica, como @soma, que não é pré-definida nem declarada como rótulo?",
+	  "options": [
+	    "No endereço 0 da ROM",
+	    "Em um endereço livre da RAM a partir da posição 16",
+	    "No endereço 24576 reservado ao teclado",
+	    "Entre os registradores virtuais R0 e R15"
+	  ],
+	  "answer": 1,
+	  "explanation": "Variáveis simbólicas recebem automaticamente endereços consecutivos na RAM começando no endereço 16."
+	},
+	{
+	  "question": "Qual é o endereço simbólico e numérico do teclado (Keyboard) na memória mapeada do Hack?",
+	  "options": [
+	    "SCREEN — endereço 16.384",
+	    "R15 — endereço 15",
+	    "KBD — endereço 24.576",
+	    "ROM — endereço 32.767"
+	  ],
+	  "answer": 2,
+	  "explanation": "O registrador somente leitura do teclado fica mapeado no endereço 24.576 (6000h), representado pelo símbolo KBD."
+	},
+	{
+	  "question": "Como um programa Hack pinta 16 pixels horizontais consecutivos de preto na tela mapeada em memória?",
+	  "options": [
+	    "Escrevendo 0 na posição correspondente da ROM",
+	    "Lendo o endereço 24.576 e copiando o valor para D",
+	    "Executando a instrução especial DRAW=16",
+	    "Escrevendo -1 (1111111111111111 em complemento de dois) na palavra correspondente entre 16.384 e 24.575"
+	  ],
+	  "answer": 3,
+	  "explanation": "Cada palavra de 16 bits na faixa SCREEN (16.384 a 24.575) controla 16 pixels; escrever -1 coloca todos os 16 bits em 1 (preto)."
+	},
+	{
+	  "question": "Por que nunca se deve usar M e um salto condicional na mesma C-instruction do Hack?",
+	  "options": [
+	    "Porque o registrador A aponta simultaneamente para RAM[A] (M) e para ROM[A] (destino do salto), gerando conflito de endereço",
+	    "Porque o simulador não suporta instruções com ponto e vírgula",
+	    "Porque M só pode ser usado em instruções que começam com o bit 0",
+	    "Porque saltos condicionais sempre zeram o conteúdo da RAM"
+	  ],
+	  "answer": 0,
+	  "explanation": "Como A serve tanto de ponteiro de dados (M) quanto de alvo de salto na ROM, carregar o endereço do rótulo sobrescreveria o ponteiro de dados."
+	},
+	{
+	  "question": "Em que memória o assembler resolve o rótulo (FIM) e qual valor ele atribui a esse símbolo?",
+	  "options": [
+	    "Na RAM, atribuindo o próximo endereço livre acima de 16",
+	    "Na ROM, atribuindo o endereço da instrução imediatamente seguinte à declaração (FIM)",
+	    "Na ROM, sempre atribuindo o endereço 0",
+	    "Na memória SCREEN, atribuindo o endereço 16.384"
+	  ],
+	  "answer": 1,
+	  "explanation": "Rótulos (XXX) são pseudo-instruções que marcam o endereço na ROM da próxima instrução executável."
+	}
+      ]
+    };
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

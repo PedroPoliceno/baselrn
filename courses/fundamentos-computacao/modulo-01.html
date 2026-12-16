@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 1: Fundamentos de Lógica Booleana e Circuitos Básicos — Fundamentos de Computação</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Arquitetura de Computadores</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="active">
+	    <span>01. Portas Lógicas e Álgebra Booleana</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Aritmética Binária e ALU</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Lógica Sequencial, Clock e Memória</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Linguagem de Máquina e Assembly Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Arquitetura e Construção da CPU Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Construção do Assembler</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#morse-e-bit">1. Do Código Morse ao Bit e Álgebra Booleana</a></li>
+	<li><a href="#chaves-reles-shannon">2. Chaves, Relés e a Abstração de Shannon</a></li>
+	<li><a href="#tabelas-e-otimizacao">3. Tabelas-Verdade, Leis Booleanas e De Morgan</a></li>
+	<li><a href="#universalidade-nand">4. A Universalidade da Porta NAND</a></li>
+	<li><a href="#kit-portas-e-roteadores">5. Kit Básico de Portas, Multi-Bit e Multi-Vias</a></li>
+	<li><a href="#projeto-hdl">6. Projetando Chips com HDL e Testes</a></li>
+	<li><a href="#roteiro-e-revisao">7. Roteiro Prático e Autoavaliação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-primary">Próximo: Módulo 02 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 01</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p class="video-description">Visão geral sobre como sinais binários, relés, álgebra booleana, universalidade da porta NAND e HDL formam a base do hardware digital.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-01.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p class="video-note">
+	    Salve o arquivo de vídeo em <code>videos/modulo-01.mp4</code> para reproduzir localmente sem depender de <code>builder.py</code>.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="top-m1">Módulo 1: Fundamentos de Lógica Booleana e Circuitos Básicos</h1>
+	  <p>Todo computador moderno — seja um servidor, um smartphone ou um notebook — realiza tarefas complexas como exibir gráficos, tocar músicas ou executar jogos a partir de um único princípio: a manipulação de sinais binários por meio de circuitos lógicos. Este guia apresenta como ideias matemáticas sobre <strong>verdadeiro</strong> e <strong>falso</strong> são traduzidas em <strong>chaves, eletricidade e blocos de construção digitais</strong>, avançando dos códigos históricos e da álgebra booleana até a universalidade da porta <strong>NAND</strong> e a criação de chips em <strong>Hardware Description Language (HDL)</strong>.</p>
+
+	  <h2 id="morse-e-bit">1. Do Código Morse ao Bit e Álgebra Booleana</h2>
+	  <p>Antes de entender como um circuito pensa, é preciso compreender como qualquer informação pode ser reduzida a apenas duas escolhas. Como explica Charles Petzold em <em>Code</em>, códigos são sistemas de representação que permitem transmitir mensagens usando sinais simples.</p>
+	  <p>No <strong>código Morse</strong>, por exemplo, cada letra é formada por sequências de pontos e traços. Quando alguém envia uma mensagem com uma lanterna à noite, esses pontos e traços viram piscadas: um pulso curto para o ponto e um pulso cerca de três vezes mais longo para o traço. A alternância entre dois estados físicos (acesa ou apagada) carrega a informação.</p>
+	  <p>Levando essa simplificação aos números, chegamos ao <strong>sistema binário</strong>, com apenas dois dígitos: <code>0</code> e <code>1</code>. Ele cria uma ponte direta entre matemática e eletricidade:</p>
+	  <ul>
+	    <li><strong>Interruptor (chave):</strong> <code>0</code> pode representar um interruptor aberto (sem passagem de corrente) e <code>1</code> um interruptor fechado (corrente fluindo).</li>
+	    <li><strong>Lâmpada ou fio:</strong> <code>0</code> pode representar uma lâmpada apagada (ou ausência de tensão) e <code>1</code> uma lâmpada acesa (ou presença de tensão).</li>
+	  </ul>
+
+	  <h3 id="virada-booleana">A Virada da Álgebra Booleana</h3>
+	  <p>No século XIX, <strong>George Boole</strong> divorciou a álgebra da ideia de quantidade numérica: em sua <strong>álgebra booleana</strong>, símbolos representam classes ou propriedades avaliadas como verdadeiras (<code>1</code>) ou falsas (<code>0</code>).</p>
+	  <p>Em <em>Code</em>, a escolha de um gato em uma loja ilustra isso com clareza: procurar um gato macho (<code>M</code>), castrado (<code>N</code>), branco (<code>W</code>) ou malhado (<code>T</code>), ou fêmea (<code>F</code>), castrada (<code>N</code>) e não branca (<code>NOT W</code>), ou ainda qualquer gato preto (<code>B</code>), corresponde à expressão <code>((M AND N AND (W OR T)) OR (F AND N AND (NOT W)) OR B)</code>.</p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Operador Booleano</th>
+		  <th>Símbolo Clássico (Boole)</th>
+		  <th>Significado em Conjuntos / Lógica</th>
+		  <th>Quando o Resultado é 1 (Verdadeiro)</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>AND (E)</td>
+		  <td><code>A × B</code> ou <code>A · B</code></td>
+		  <td>Interseção: ambos precisam ocorrer</td>
+		  <td>Somente quando <code>A = 1</code> e <code>B = 1</code></td>
+		</tr>
+		<tr>
+		  <td>OR (OU)</td>
+		  <td><code>A + B</code></td>
+		  <td>União: basta um deles ocorrer</td>
+		  <td>Quando <code>A = 1</code>, <code>B = 1</code>, ou ambos são <code>1</code></td>
+		</tr>
+		<tr>
+		  <td>NOT (NÃO)</td>
+		  <td><code>1 - A</code> ou <code>¬A</code></td>
+		  <td>Complemento / Inversão</td>
+		  <td>Quando <code>A = 0</code> (inverte o valor de entrada)</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A álgebra booleana transforma decisões e condições em cálculos exatos usando apenas os valores 0 e 1, base das operações executadas pelos computadores a cada fração de segundo.</p>
+	  </blockquote>
+
+	  <h2 id="chaves-reles-shannon">2. Chaves, Relés e a Abstração de Shannon</h2>
+	  <p>Ligar dois interruptores <strong>em série</strong> forma uma porta <strong>AND</strong> física: a lâmpada só acende quando ambos estão fechados. Ligar dois interruptores <strong>em paralelo</strong> forma uma porta <strong>OR</strong> física: basta fechar qualquer um deles para a corrente passar.</p>
+
+	  <h3 id="do-dedo-ao-rele">Do Dedo Humano ao Relé Eletromagnético</h3>
+	  <p>Para construir máquinas automáticas sem intervenção manual constante, usa-se o <strong>relé</strong>: uma bobina eletromagnética que atrai uma barra metálica móvel quando percorrida por corrente, abrindo ou fechando um circuito de saída.</p>
+	  <p>Em <em>Code</em>, diferentes arranjos de dois relés produzem portas fundamentais (além do inversor e do <em>buffer</em>, que reforça sinais fracos para atender ao <em>fan-out</em> ou introduz leve atraso):</p>
+	  <ol>
+	    <li><strong>Porta AND:</strong> Dois relés em série; saída é <code>1</code> apenas se ambas as entradas forem <code>1</code>.</li>
+	    <li><strong>Porta OR:</strong> Dois relés em paralelo; qualquer entrada em <code>1</code> envia energia para a saída.</li>
+	    <li><strong>Porta NOR (NOT OR):</strong> Relés em série pelos contatos normalmente fechados; saída é <code>1</code> apenas quando ambas as entradas são <code>0</code>.</li>
+	    <li><strong>Porta NAND (NOT AND):</strong> Relés em paralelo pelos contatos normalmente fechados; só apaga (<code>0</code>) quando ambas as entradas são <code>1</code> (termo cunhado em 1958).</li>
+	  </ol>
+
+	  <h3 id="abstracao-shannon">A Abstração de Claude Shannon</h3>
+	  <p>Em 1937–1938, <strong>Claude Elwood Shannon</strong> apresentou no MIT sua dissertação <em>"A Symbolic Analysis of Relay and Switching Circuits"</em> (após contribuição anterior de Akira Nakashima), mostrando que circuitos de chaves obedecem à álgebra booleana. Hoje, em vez de relés, mecânica ou dominós, usamos <strong>transistores</strong> em <strong>silício</strong>, mas a lógica abstrata permanece idêntica.</p>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O relé permitiu que um sinal elétrico controlasse outro, e a tese de Shannon separou a lógica booleana de sua implementação física.</p>
+	  </blockquote>
+
+	  <h2 id="tabelas-e-otimizacao">3. Tabelas-Verdade, Leis Booleanas e De Morgan</h2>
+	  <p>Em <em>Nand to Tetris</em>, toda função booleana possui uma <strong>tabela-verdade única</strong> (com <code>2^n</code> linhas para <code>n</code> variáveis de entrada) e <strong>infinitas expressões booleanas equivalentes</strong>.</p>
+
+	  <h3 id="dnf-e-leis">Forma Normal Disjuntiva (DNF) e Leis de De Morgan</h3>
+	  <p>Pela <strong>DNF</strong>, selecionam-se as linhas com saída <code>1</code>, forma-se uma conjunção (<code>AND</code>) de todas as variáveis da linha (negando quando o bit for <code>0</code>) e unem-se os termos com <code>OR</code>.</p>
+	  <p>Além das propriedades comutativa, associativa e distributiva (inclusive <code>OR</code> distribuindo sobre <code>AND</code>), as <strong>Leis de De Morgan</strong> (1847) estabelecem equivalências diretas: <code>NOT(A AND B) = (NOT A) OR (NOT B)</code> e <code>NOT(A OR B) = (NOT A) AND (NOT B)</code>. Em <em>Nand to Tetris</em>, simplificar <code>Not(Not(x) And Not(x Or y))</code> para <code>x Or y</code> reduz o circuito de cinco portas para uma única porta, economizando custo, energia e tempo de propagação.</p>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A tabela-verdade define a função de forma única, enquanto a álgebra booleana e as Leis de De Morgan reduzem o número de portas necessárias no hardware.</p>
+	  </blockquote>
+
+	  <h2 id="universalidade-nand">4. A Universalidade da Porta NAND</h2>
+	  <p>O <strong>teorema fundamental do design lógico</strong> demonstra que qualquer função booleana pode ser construída exclusivamente com portas <strong>NAND</strong> (assim como com portas <strong>NOR</strong>): (1) toda tabela-verdade vira DNF usando <code>AND</code>, <code>OR</code> e <code>NOT</code>; (2) por De Morgan, <code>OR</code> se escreve com <code>NOT</code> e <code>AND</code>; (3) tanto <code>NOT</code> quanto <code>AND</code> são construídos com <code>Nand</code>.</p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th><code>a</code></th>
+		  <th><code>b</code></th>
+		  <th><code>Nand(a, b)</code></th>
+		  <th>Derivação Elementar</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>0</td>
+		  <td>0</td>
+		  <td>1</td>
+		  <td><code>Not(x) = Nand(x, x)</code></td>
+		</tr>
+		<tr>
+		  <td>0</td>
+		  <td>1</td>
+		  <td>1</td>
+		  <td><code>And(x, y) = Not(Nand(x, y))</code></td>
+		</tr>
+		<tr>
+		  <td>1</td>
+		  <td>0</td>
+		  <td>1</td>
+		  <td><code>Or(x, y) = Nand(Not(x), Not(y))</code></td>
+		</tr>
+		<tr>
+		  <td>1</td>
+		  <td>1</td>
+		  <td>0</td>
+		  <td>Base universal para qualquer circuito digital</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A porta NAND é universal porque combinações adequadas de entradas e saídas reproduzem <code>NOT</code>, <code>AND</code>, <code>OR</code> e qualquer circuito combinacional.</p>
+	  </blockquote>
+
+	  <h2 id="kit-portas-e-roteadores">5. Kit Básico de Portas, Multi-Bit e Multi-Vias</h2>
+	  <p>A partir da porta <code>Nand</code>, o Módulo 1 constrói portas lógicas de 1 bit, roteadores (<code>Mux</code> e <code>DMux</code>), barramentos de 16 bits (indexados do LSB <code>0</code> ao MSB <code>15</code>) e seletores/distribuidores de múltiplas vias.</p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Chip</th>
+		  <th>Entradas</th>
+		  <th>Saídas</th>
+		  <th>Função / Construção</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><code>Not</code></td>
+		  <td><code>in</code></td>
+		  <td><code>out</code></td>
+		  <td>Inverte o bit; construído com <code>Nand(a=in, b=in)</code>.</td>
+		</tr>
+		<tr>
+		  <td><code>And</code></td>
+		  <td><code>a, b</code></td>
+		  <td><code>out</code></td>
+		  <td><code>1</code> se <code>a=1</code> e <code>b=1</code>; construído com <code>Nand</code> seguido de <code>Not</code>.</td>
+		</tr>
+		<tr>
+		  <td><code>Or</code></td>
+		  <td><code>a, b</code></td>
+		  <td><code>out</code></td>
+		  <td><code>1</code> se pelo menos uma entrada for <code>1</code>; construído via De Morgan.</td>
+		</tr>
+		<tr>
+		  <td><code>Xor</code></td>
+		  <td><code>a, b</code></td>
+		  <td><code>out</code></td>
+		  <td>Ou exclusivo: <code>1</code> se <code>a != b</code>; combina <code>Not</code>, <code>And</code> e <code>Or</code>.</td>
+		</tr>
+		<tr>
+		  <td><code>Mux</code></td>
+		  <td><code>a, b, sel</code></td>
+		  <td><code>out</code></td>
+		  <td>Seletor: se <code>sel=0</code> entrega <code>a</code>; se <code>sel=1</code> entrega <code>b</code>.</td>
+		</tr>
+		<tr>
+		  <td><code>DMux</code></td>
+		  <td><code>in, sel</code></td>
+		  <td><code>a, b</code></td>
+		  <td>Distribuidor: se <code>sel=0</code> envia <code>in</code> para <code>a</code> (<code>b=0</code>); se <code>sel=1</code> envia para <code>b</code> (<code>a=0</code>).</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <p>As versões de 16 bits (<code>Not16</code>, <code>And16</code>, <code>Or16</code>, <code>Mux16</code>) replicam a operação em paralelo em cada bit de <code>0</code> a <code>15</code>, enquanto as variantes multi-vias (<code>Or8Way</code>, <code>Mux4Way16</code>, <code>Mux8Way16</code>, <code>DMux4Way</code>, <code>DMux8Way</code>) encadeiam blocos menores em árvore.</p>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Barramentos de 16 bits e portas multi-vias escalam os blocos de 1 bit em paralelo ou em árvore sem exigir novos princípios lógicos.</p>
+	  </blockquote>
+
+	  <h2 id="projeto-hdl">6. Projetando Chips com HDL e Testes</h2>
+	  <p>Em <strong>HDL</strong>, o arquivo especifica o cabeçalho (<code>IN</code> e <code>OUT</code>) e a seção <code>PARTS:</code>, onde conexões obedecem à regra <strong>pino do sub-chip = pino do chip atual ou fio interno</strong>, com <em>fan-in</em> 1, <em>fan-out</em> ilimitado e avaliação paralela.</p>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>hdl</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>CHIP Xor {
+    IN a, b;
+    OUT out;
+
+    PARTS:
+    Not(in=a, out=nota);
+    Not(in=b, out=notb);
+    And(a=a, b=notb, out=w1);
+    And(a=nota, b=b, out=w2);
+    Or(a=w1, b=w2, out=out);
+}</code></pre>
+	  </div>
+
+	  <p>Scripts <code>.tst</code> carregam o chip, aplicam entradas com <code>set</code>, avaliam com <code>eval</code>, gravam em <code>.out</code> e comparam com <code>.cmp</code>, podendo usar chips <em>built-in</em> nativos do simulador quando necessário.</p>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> HDL descreve conexões estruturais em paralelo que são validadas em simulador por scripts <code>.tst</code> contra arquivos <code>.cmp</code>.</p>
+	  </blockquote>
+
+	  <h2 id="roteiro-e-revisao">7. Roteiro Prático e Autoavaliação</h2>
+	  <p>Implemente os chips na ordem: (1) <code>Not</code>, <code>And</code>, <code>Or</code>, <code>Xor</code>; (2) <code>Mux</code> e <code>DMux</code>; (3) versões de 16 bits; (4) versões multi-vias.</p>
+	  <ul>
+	    <li><strong>Relé vs. chave manual:</strong> Permite que a corrente elétrica acione outros circuitos em cascata sem dedos humanos.</li>
+	    <li><strong>Tabela-verdade vs. expressão:</strong> A tabela-verdade é única; expressões equivalentes podem ser simplificadas para gastar menos portas.</li>
+	    <li><strong><code>Not</code> com <code>Nand</code>:</strong> Ligue a mesma entrada aos dois pinos (<code>Nand(a=in, b=in, out=out)</code>).</li>
+	    <li><strong>Lados do <code>=</code> em HDL:</strong> Esquerda indica o pino do sub-chip; direita indica o pino do chip atual ou fio interno.</li>
+	  </ul>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Construir em escada modular e conferir as conexões pino a pino prepara a base para os somadores e a ALU do Módulo 2.</p>
+	  </blockquote>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 01</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="fundamentos-computacao" data-module-id="modulo-01"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-primary">Próximo: Módulo 02 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-01",
+      "questions": [
+	{
+	  "question": "Qual é a principal vantagem do sistema binário (0 e 1) na construção de computadores?",
+	  "options": [
+	    "Representar qualquer número decimal sem arredondamento em 1 bit",
+	    "Criar uma correspondência direta entre valores lógicos/matemáticos e dois estados físicos ou elétricos",
+	    "Eliminar a necessidade de portas lógicas em circuitos digitais",
+	    "Substituir o código Morse em transmissões ópticas"
+	  ],
+	  "answer": 1,
+	  "explanation": "Os estados 0 e 1 mapeiam-se diretamente a dois estados físicos (como chave aberta/fechada ou ausência/presença de tensão)."
+	},
+	{
+	  "question": "Na álgebra booleana, quando a operação AND entre A e B resulta em 1?",
+	  "options": [
+	    "Quando pelo menos A ou B for 1",
+	    "Somente quando A = 1 e B = 1",
+	    "Sempre que A for diferente de B",
+	    "Quando ambos forem 0"
+	  ],
+	  "answer": 1,
+	  "explanation": "A conjunção AND (interseção) exige que ambas as entradas sejam 1 para produzir 1."
+	},
+	{
+	  "question": "Como dois interruptores se comportam quando ligados em série e em paralelo?",
+	  "options": [
+	    "Em série formam OR; em paralelo formam AND",
+	    "Em série formam AND; em paralelo formam OR",
+	    "Ambos formam apenas portas NOT",
+	    "Em série formam XOR; em paralelo formam NAND"
+	  ],
+	  "answer": 1,
+	  "explanation": "Em série, a corrente exige todos os interruptores fechados (AND); em paralelo, basta um caminho fechado (OR)."
+	},
+	{
+	  "question": "Qual avanço o relé trouxe em relação a interruptores manuais?",
+	  "options": [
+	    "Permitiu que a eletricidade controlasse outros circuitos automaticamente",
+	    "Eliminou o uso de energia elétrica em cálculos",
+	    "Substituiu todas as tabelas-verdade por equações lineares",
+	    "Dispensa qualquer tipo de chaveamento"
+	  ],
+	  "answer": 0,
+	  "explanation": "O relé usa uma bobina eletromagnética para abrir ou fechar outro circuito por meio de sinal elétrico."
+	},
+	{
+	  "question": "O que Claude Shannon demonstrou em sua dissertação de 1937–1938?",
+	  "options": [
+	    "Que circuitos de chaves e relés podem ser analisados e projetados com álgebra booleana",
+	    "Que apenas relés de cobre podem construir somadores",
+	    "Que tabelas-verdade não existem para mais de duas variáveis",
+	    "Que o sistema binário é impossível sem ponto flutuante"
+	  ],
+	  "answer": 0,
+	  "explanation": "Shannon formalizou a equivalência entre circuitos de comutação e álgebra booleana."
+	},
+	{
+	  "question": "Qual afirmação compara corretamente tabela-verdade e expressão booleana?",
+	  "options": [
+	    "A expressão booleana é única; a tabela-verdade tem infinitas formas",
+	    "A tabela-verdade é única para a função; existem várias expressões equivalentes",
+	    "Ambas são sempre idênticas em número de símbolos",
+	    "A tabela-verdade só funciona para funções de 1 bit"
+	  ],
+	  "answer": 1,
+	  "explanation": "Cada função booleana tem uma tabela-verdade única, mas pode ser escrita por muitas expressões equivalentes."
+	},
+	{
+	  "question": "Segundo as Leis de De Morgan, a negação de (A AND B) equivale a:",
+	  "options": [
+	    "(NOT A) AND (NOT B)",
+	    "(NOT A) OR (NOT B)",
+	    "A OR B",
+	    "A AND (NOT B)"
+	  ],
+	  "answer": 1,
+	  "explanation": "Pela Lei de De Morgan, ¬(A · B) = ¬A + ¬B."
+	},
+	{
+	  "question": "Por que a porta NAND é chamada de bloco universal?",
+	  "options": [
+	    "Porque consome zero energia em qualquer frequência",
+	    "Porque permite construir NOT, AND, OR e qualquer função booleana apenas com portas NAND",
+	    "Porque dispensa fios em circuitos de 16 bits",
+	    "Porque só aceita uma entrada por vez"
+	  ],
+	  "answer": 1,
+	  "explanation": "Com portas NAND é possível montar Not, And e Or e, portanto, qualquer circuito lógico."
+	},
+	{
+	  "question": "Qual é a função do Mux (Multiplexer) de 1 bit com entradas a, b e seletor sel?",
+	  "options": [
+	    "Somar a e b e gerar carry",
+	    "Selecionar entre a (sel=0) e b (sel=1) para a saída out",
+	    "Dividir a entrada in em duas saídas simultâneas",
+	    "Inverter a e b em paralelo"
+	  ],
+	  "answer": 1,
+	  "explanation": "O Mux encaminha a quando sel=0 e b quando sel=1 para uma única saída."
+	},
+	{
+	  "question": "Em uma instrução HDL como And(a=nota, b=b, out=w2), o que significam os lados do sinal '='?",
+	  "options": [
+	    "Esquerda é o pino do chip principal; direita é o pino do sub-chip",
+	    "Esquerda é o pino do sub-chip And; direita é o fio/pino do chip em construção",
+	    "Ambos os lados indicam registradores de memória RAM",
+	    "A ordem das conexões em PARTS deve ser sequencial como em C"
+	  ],
+	  "answer": 1,
+	  "explanation": "Em HDL, o lado esquerdo nomeia o pino da peça instanciada e o lado direito nomeia o pino ou fio interno do chip atual."
+	}
+      ]
+    };
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

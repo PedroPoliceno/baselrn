@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Códigos de Status e Gerenciamento de Estado com Cookies — HTTP: Da Base à Prática na Web</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Redes &amp; Web</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">HTTP: Da Base à Prática na Web</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item"><a href="modulo-01.html" class=""><span>01. Fundamentos e Evolução</span><span class="status-dot" data-progress-key="http:modulo-01"></span></a></li>
+<li class="sidebar-item"><a href="modulo-02.html" class=""><span>02. Anatomia e Métodos</span><span class="status-dot" data-progress-key="http:modulo-02"></span></a></li>
+<li class="sidebar-item"><a href="modulo-03.html" class=""><span>03. Conexões e MIME Types</span><span class="status-dot" data-progress-key="http:modulo-03"></span></a></li>
+<li class="sidebar-item"><a href="modulo-04.html" class="active"><span>04. Status Codes e Cookies</span><span class="status-dot" data-progress-key="http:modulo-04"></span></a></li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#1-as-5-classes-de-codigos-de-status-http-1xx-a-5xx">1. As 5 Classes de Códigos de Status HTTP (1xx a 5xx)</a></li>
+<li><a href="#2-adicionando-estado-com-cookies-set-cookie-e-cookie">2. Adicionando Estado com Cookies: Set-Cookie e Cookie</a></li>
+<li><a href="#3-tempo-de-vida-e-atributos-de-seguranca-dos-cookies">3. Tempo de Vida e Atributos de Segurança dos Cookies</a></li>
+<li><a href="#4-tudo-em-acao-status-codes-e-cookies-em-um-fluxo-real">4. Tudo em Ação: Status Codes e Cookies em Um Fluxo Real</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-03.html" class="btn btn-outline">← Anterior: Módulo 03</a>
+	  <a href="../../index.html" class="btn btn-primary">Concluir Curso ✓</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 04</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--text-secondary);">O Semáforo da Web (NotebookLM): significado prático de 2xx, 3xx, 4xx e 5xx.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-04.mp4" type="video/mp4" />
+	      Seu navegador não suporta a tag de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p style="margin: 10px 0 0; font-size: 0.8rem; color: var(--text-muted);">
+	    Salve o vídeo gerado no NotebookLM em <code>courses/http/videos/modulo-04.mp4</code> e rode <code>python3 build.py</code> para atualizar.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="codigos-de-status-http-e-gerenciamento-de-estado-com-cookies">Códigos de Status HTTP e Gerenciamento de Estado com Cookies</h1>
+<p>Neste guia, aprofundamos dois recursos essenciais da comunicação Web: os códigos de status HTTP (especificados na RFC 9110) e os cookies HTTP com seus atributos de validade e segurança.</p>
+<h2 id="1-as-5-classes-de-codigos-de-status-http-1xx-a-5xx">1. As 5 Classes de Códigos de Status HTTP (1xx a 5xx)</h2>
+<div class="table-responsive"><table><thead><tr><th>Classe</th><th>Faixa Numérica</th><th>Categoria</th><th>Significado Geral</th></tr></thead><tbody><tr><td><strong>1xx</strong></td><td><code>100 – 199</code></td><td>Informacionais</td><td>Avisos provisórios de que o pedido foi recebido e o processo continua.</td></tr><tr><td><strong>2xx</strong></td><td><code>200 – 299</code></td><td>Sucesso</td><td>A requisição foi recebida, compreendida e aceita com êxito.</td></tr><tr><td><strong>3xx</strong></td><td><code>300 – 399</code></td><td>Redirecionamentos</td><td>O cliente precisa tomar uma ação adicional (ir para outra URL ou usar cache).</td></tr><tr><td><strong>4xx</strong></td><td><code>400 – 499</code></td><td>Erros do Cliente</td><td>Algo deu errado por conta do pedido enviado pelo cliente (URL errada, falta de login, etc.).</td></tr><tr><td><strong>5xx</strong></td><td><code>500 – 599</code></td><td>Erros do Servidor</td><td>O pedido do cliente era válido, mas o servidor falhou ao tentar processá-lo.</td></tr></tbody></table></div>
+<h3 id="1-1-1xx-respostas-informacionais-100-199">1.1 1xx — Respostas Informacionais (100 – 199)</h3>
+<ul>
+<li><strong><code>100 Continue</code>:</strong> Avisa que o cliente pode continuar enviando o restante da requisição.</li>
+<li><strong><code>101 Switching Protocols</code>:</strong> Confirma troca de protocolo solicitada pelo cabeçalho <code>Upgrade</code>.</li>
+<li><strong><code>103 Early Hints</code>:</strong> Permite pré-carregar (<em>preload</em>) recursos enquanto o servidor prepara a resposta final.</li>
+</ul>
+<h3 id="1-2-2xx-respostas-de-sucesso-200-299">1.2 2xx — Respostas de Sucesso (200 – 299)</h3>
+<ul>
+<li><strong><code>200 OK</code>:</strong> Sucesso padrão (<code>GET</code> retorna o recurso no corpo; <code>HEAD</code> apenas cabeçalhos; <code>POST</code>/<code>PUT</code> o resultado da ação).</li>
+<li><strong><code>201 Created</code>:</strong> Pedido bem-sucedido que resultou na criação de um novo recurso (típico após <code>POST</code>).</li>
+<li><strong><code>202 Accepted</code>:</strong> Requisição recebida, mas ainda não processada (tarefas assíncronas/em lote).</li>
+</ul>
+<h3 id="1-3-3xx-mensagens-de-redirecionamento-300-399">1.3 3xx — Mensagens de Redirecionamento (300 – 399)</h3>
+<ul>
+<li><strong><code>301 Moved Permanently</code>:</strong> O endereço mudou permanentemente (novo link enviado no cabeçalho <code>Location</code>).</li>
+<li><strong><code>304 Not Modified</code>:</strong> Usado com cache condicional (<code>If-Modified-Since</code> ou <code>If-None-Match</code> com <code>ETag</code>). Devolve resposta sem corpo, autorizando o uso da cópia local.</li>
+<li><strong>Outros redirecionamentos:</strong> <code>302 Found</code> e <code>307 Temporary Redirect</code> (temporários; o <code>307</code> mantém o método original como <code>POST</code>), <code>303 See Other</code> (redireciona usando <code>GET</code> após <code>POST</code>/<code>PUT</code>) e <code>308 Permanent Redirect</code> (permanente sem trocar método).</li>
+</ul>
+<h3 id="1-4-4xx-erros-do-cliente-400-499">1.4 4xx — Erros do Cliente (400 – 499)</h3>
+<ul>
+<li><strong><code>400 Bad Request</code>:</strong> Erro de sintaxe ou enquadramento inválido enviado pelo cliente.</li>
+<li><strong><code>401 Unauthorized</code>:</strong> Significa na prática &quot;não autenticado&quot; — o cliente precisa fazer login para provar quem é.</li>
+<li><strong><code>403 Forbidden</code>:</strong> O servidor já sabe quem é o cliente, mas ele não tem permissão para acessar o recurso.</li>
+<li><strong><code>404 Not Found</code>:</strong> Recurso não encontrado na URL solicitada.</li>
+</ul>
+<h3 id="1-5-5xx-erros-do-servidor-500-599">1.5 5xx — Erros do Servidor (500 – 599)</h3>
+<ul>
+<li><strong><code>500 Internal Server Error</code>:</strong> Erro genérico inesperado no servidor.</li>
+<li><strong><code>502 Bad Gateway</code>:</strong> Um servidor intermediário (<em>gateway/proxy</em>) recebeu uma resposta inválida do servidor de origem.</li>
+<li><strong><code>503 Service Unavailable</code>:</strong> Servidor temporariamente indisponível (manutenção ou sobrecarga), geralmente com cabeçalho <code>Retry-After</code>.</li>
+</ul>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>HTTP/1.1 301 Moved Permanently
+Server: Apache/2.4.37 (Red Hat)
+Content-Type: text/html; charset=utf-8
+Location: https://developer.mozilla.org/
+
+HTTP/1.1 304 Not Modified
+Content-Type: text/html
+Last-Modified: Tue, 22 Feb 2022 22:00:00 GMT
+Cache-Control: max-age=3600</code></pre></div>
+<blockquote><p><strong>Resumo da seção:</strong> Os códigos dividem-se em <code>1xx</code> (provisórios), <code>2xx</code> (sucesso), <code>3xx</code> (redirecionamentos e cache), <code>4xx</code> (erros do cliente, distinguindo <code>401</code> não autenticado de <code>403</code> sem permissão) e <code>5xx</code> (falhas do servidor).</p></blockquote>
+<h2 id="2-adicionando-estado-com-cookies-set-cookie-e-cookie">2. Adicionando Estado com Cookies: Set-Cookie e Cookie</h2>
+<p>Para criar sessões em um protocolo <em>stateless</em>, dois cabeçalhos trabalham em dupla:</p>
+<ol>
+<li>O servidor envia <code>Set-Cookie: nome=valor</code> na resposta.</li>
+<li>O navegador salva localmente (limite prático de ~4 KB por cookie) e devolve no cabeçalho <code>Cookie</code> em todas as requisições seguintes ao mesmo domínio.</li>
+</ol>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>HTTP/2.0 200 OK
+Content-Type: text/html
+Set-Cookie: yummy_cookie=chocolate
+Set-Cookie: tasty_cookie=strawberry
+
+GET /sample_page.html HTTP/2.0
+Host: www.example.org
+Cookie: yummy_cookie=chocolate; tasty_cookie=strawberry</code></pre></div>
+<blockquote><p><strong>Resumo da seção:</strong> O servidor cria memória enviando <code>Set-Cookie</code>, e o navegador devolve essa informação automaticamente via <code>Cookie</code> em cada nova requisição ao mesmo site.</p></blockquote>
+<h2 id="3-tempo-de-vida-e-atributos-de-seguranca-dos-cookies">3. Tempo de Vida e Atributos de Segurança dos Cookies</h2>
+<div class="table-responsive"><table><thead><tr><th>Atributo</th><th>O que controla</th><th>Comportamento e Benefício Principal</th></tr></thead><tbody><tr><td><strong><code>Expires</code></strong></td><td>Data e hora de expiração</td><td>Torna o cookie permanente até uma data fixa GMT (depende do relógio do cliente).</td></tr><tr><td><strong><code>Max-Age</code></strong></td><td>Tempo de vida em segundos</td><td>Mais confiável que <code>Expires</code> e tem precedência sobre ele; <code>Max-Age=0</code> apaga o cookie na hora.</td></tr><tr><td><strong><code>Secure</code></strong></td><td>Canal de transmissão</td><td>Envia o cookie apenas via HTTPS criptografado, protegendo contra interceptação (MITM).</td></tr><tr><td><strong><code>HttpOnly</code></strong></td><td>Acesso via JavaScript</td><td>Bloqueia leitura por scripts (<code>Document.cookie</code>), protegendo sessões contra ataques XSS.</td></tr><tr><td><strong><code>SameSite</code></strong></td><td>Envio <em>cross-site</em></td><td>Controla cookies entre sites diferentes (<code>Strict</code>, <code>Lax</code> ou <code>None</code> + <code>Secure</code>), protegendo contra CSRF.</td></tr></tbody></table></div>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>Set-Cookie: id=a3fWa; Expires=Thu, 21 Oct 2021 07:28:00 GMT; Secure; HttpOnly</code></pre></div>
+<blockquote><p><strong>Resumo da seção:</strong> Use <code>Max-Age</code> (ou <code>Expires</code>) para validade, <code>Secure</code> para exigir HTTPS, <code>HttpOnly</code> contra XSS e <code>SameSite</code> contra CSRF.</p></blockquote>
+<h2 id="4-tudo-em-acao-status-codes-e-cookies-em-um-fluxo-real">4. Tudo em Ação: Status Codes e Cookies em Um Fluxo Real</h2>
+<ol>
+<li><strong>Acesso sem login (<code>401</code>):</strong> Tenta abrir área restrita sem cookie de sessão -&gt; <code>401 Unauthorized</code>.</li>
+<li><strong>Login e criação de sessão (<code>200 OK</code> + <code>Set-Cookie</code>):</strong> Credenciais válidas -&gt; <code>200 OK</code> com <code>Set-Cookie</code> configurado com <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Strict</code> e <code>Max-Age</code>.</li>
+<li><strong>Navegação autenticada (<code>Cookie</code>):</strong> Nas páginas seguintes, o navegador envia o cabeçalho <code>Cookie</code>.</li>
+<li><strong>Economia com cache (<code>304 Not Modified</code>):</strong> Validação condicional retorna <code>304</code> sem corpo para reusar o cache local.</li>
+</ol>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 04</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="http" data-module-id="modulo-04"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-03.html" class="btn btn-outline">← Anterior: Módulo 03</a>
+	  <a href="../../index.html" class="btn btn-primary">Concluir Curso ✓</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {"module_id": "modulo-04", "questions": [{"question": "A qual categoria pertence um código de status HTTP iniciado pelo dígito 4 (faixa 400–499)?", "options": ["Respostas informacionais provisórias", "Sucesso na requisição", "Redirecionamentos", "Erros do cliente"], "answer": 3, "explanation": "A classe 4xx sinaliza erros originados no pedido do cliente (como URL inexistente, sintaxe inválida ou falta de autenticação/permissão)."}, {"question": "Qual é a diferença prática entre os códigos 401 Unauthorized e 403 Forbidden?", "options": ["401 indica erro no servidor e 403 indica redirecionamento", "401 significa que o cliente ainda não está autenticado (precisa fazer login); 403 significa que o cliente já foi identificado, mas não tem permissão", "401 é exclusivo para requisições POST e 403 para GET", "Não há diferença; ambos pedem que o navegador tente o login novamente"], "answer": 1, "explanation": "No 401 falta autenticação; no 403 o servidor conhece a identidade do usuário, mas proíbe o acesso ao recurso."}, {"question": "Quando um servidor retorna o código 304 Not Modified após uma validação condicional de cache, o que vem no corpo da resposta?", "options": ["O arquivo HTML completo atualizado", "Nenhum corpo (resposta vazia), autorizando o navegador a usar a cópia local", "Apenas uma mensagem de erro em JSON", "Um novo cookie de sessão obrigatório"], "answer": 1, "explanation": "O 304 Not Modified economiza banda retornando apenas os cabeçalhos sem corpo, confirmando que a cópia em cache continua válida."}, {"question": "Qual código 3xx redireciona o navegador para outra URL usando o método GET após o envio de um formulário POST, evitando reenvio duplicado ao atualizar a página?", "options": ["301 Moved Permanently", "303 See Other", "307 Temporary Redirect", "308 Permanent Redirect"], "answer": 1, "explanation": "O 303 See Other instrui o cliente a buscar o recurso de destino via GET após um POST ou PUT, evitando reenvio acidental de formulários."}, {"question": "O que significa o código de erro 502 Bad Gateway?", "options": ["O cliente digitou uma URL que não existe", "Um servidor intermediário (gateway/proxy) recebeu uma resposta inválida do servidor de origem", "O cookie do usuário expirou", "A conexão foi atualizada para WebSockets"], "answer": 1, "explanation": "O 502 ocorre quando um proxy ou gateway tenta obter resposta de outro servidor e recebe um retorno inválido."}, {"question": "Como funcionam em conjunto os cabeçalhos Set-Cookie e Cookie?", "options": ["O cliente envia Set-Cookie e o servidor devolve Cookie", "O servidor envia Set-Cookie na resposta para gravar o dado no navegador, e o navegador devolve Cookie nas requisições seguintes", "Ambos são enviados apenas pelo servidor na porta 80", "Servem apenas para comprimir arquivos CSS"], "answer": 1, "explanation": "O servidor cria o cookie via Set-Cookie na resposta e o cliente o anexa automaticamente via Cookie nos próximos pedidos ao mesmo domínio."}, {"question": "Entre os atributos Expires e Max-Age de um cookie, qual tem precedência e por que é mais confiável?", "options": ["Expires, pois usa o relógio local do navegador", "Max-Age, pois define a duração em segundos sem depender do relógio do computador do cliente", "Nenhum dos dois tem precedência; o navegador escolhe aleatoriamente", "Expires, pois funciona apenas em HTTPS"], "answer": 1, "explanation": "Max-Age define o tempo de vida relativo em segundos, evita problemas com relógios desregulados no cliente e tem precedência sobre Expires."}, {"question": "Qual atributo impede que scripts JavaScript rodando na página leiam um cookie via Document.cookie, ajudando a mitigar ataques XSS?", "options": ["Secure", "HttpOnly", "SameSite=Lax", "Max-Age=0"], "answer": 1, "explanation": "HttpOnly bloqueia o acesso ao cookie pelo DOM/JavaScript no navegador, fazendo com que ele viaje apenas nas requisições HTTP ao servidor."}, {"question": "Qual é o efeito do atributo Secure em um cabeçalho Set-Cookie?", "options": ["Apaga o cookie imediatamente após o fechamento da aba", "Garante que o cookie só seja transmitido em conexões criptografadas via HTTPS, protegendo contra interceptação (MITM)", "Impede o envio do cookie em links internos do mesmo site", "Aumenta o limite do cookie de 4 KB para 4 MB"], "answer": 1, "explanation": "O atributo Secure restringe o envio do cookie apenas a conexões seguras HTTPS, evitando exposição em texto claro na rede."}, {"question": "Qual configuração do atributo SameSite oferece maior restrição contra ataques CSRF em cookies sensíveis, enviando-os apenas em requisições originadas dentro do próprio site?", "options": ["SameSite=None", "SameSite=Lax", "SameSite=Strict", "SameSite=Open"], "answer": 2, "explanation": "SameSite=Strict garante que o cookie só seja enviado quando a requisição partir do próprio site, bloqueando envios cross-site."}]};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

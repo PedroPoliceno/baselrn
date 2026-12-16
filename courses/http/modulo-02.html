@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anatomia das Mensagens e Métodos HTTP — HTTP: Da Base à Prática na Web</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Redes &amp; Web</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">HTTP: Da Base à Prática na Web</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item"><a href="modulo-01.html" class=""><span>01. Fundamentos e Evolução</span><span class="status-dot" data-progress-key="http:modulo-01"></span></a></li>
+<li class="sidebar-item"><a href="modulo-02.html" class="active"><span>02. Anatomia e Métodos</span><span class="status-dot" data-progress-key="http:modulo-02"></span></a></li>
+<li class="sidebar-item"><a href="modulo-03.html" class=""><span>03. Conexões e MIME Types</span><span class="status-dot" data-progress-key="http:modulo-03"></span></a></li>
+<li class="sidebar-item"><a href="modulo-04.html" class=""><span>04. Status Codes e Cookies</span><span class="status-dot" data-progress-key="http:modulo-04"></span></a></li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#1-estrutura-das-requisicoes-requests-como-o-cliente-faz-um-pedido">1. Estrutura das Requisições (Requests): Como o Cliente Faz um Pedido</a></li>
+<li><a href="#2-estrutura-das-respostas-responses-como-o-servidor-devolve-o-resultado">2. Estrutura das Respostas (Responses): Como o Servidor Devolve o Resultado</a></li>
+<li><a href="#3-os-principais-metodos-http-get-post-e-query">3. Os Principais Métodos HTTP: GET, POST e QUERY</a></li>
+<li><a href="#4-juntando-tudo-um-dialogo-completo-na-pratica">4. Juntando Tudo: Um Diálogo Completo na Prática</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-01.html" class="btn btn-outline">← Anterior: Módulo 01</a>
+	  <a href="modulo-03.html" class="btn btn-primary">Próximo: Módulo 03 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 02</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--text-secondary);">Anatomia de um pacote real (NotebookLM): inspecionando cabeçalhos e corpo na aba Network.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-02.mp4" type="video/mp4" />
+	      Seu navegador não suporta a tag de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p style="margin: 10px 0 0; font-size: 0.8rem; color: var(--text-muted);">
+	    Salve o vídeo gerado no NotebookLM em <code>courses/http/videos/modulo-02.mp4</code> e rode <code>python3 build.py</code> para atualizar.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="anatomia-das-mensagens-e-principais-metodos-http">Anatomia das Mensagens e Principais Métodos HTTP</h1>
+<p>Depois de entender o que é o HTTP e como cliente e servidor trocam mensagens sem guardar memória entre os pedidos, surge uma pergunta natural: o que exatamente vai escrito dentro dessas mensagens?</p>
+<p>Neste guia, você vai conhecer a estrutura das requisições enviadas pelo cliente, o formato das respostas devolvidas pelo servidor e a finalidade dos principais métodos HTTP (GET, POST e QUERY).</p>
+<h2 id="1-estrutura-das-requisicoes-requests-como-o-cliente-faz-um-pedido">1. Estrutura das Requisições (Requests): Como o Cliente Faz um Pedido</h2>
+<p>Mesmo que versões modernas como o HTTP/2 empacotem os dados em formato binário, a lógica interna das mensagens continua idêntica à do formato legível do HTTP/1.1.</p>
+<p>No formato HTTP/1.1, uma requisição é composta por linhas separadas por quebras de linha padronizadas (CRLF) e divididas em dois grandes blocos:</p>
+<ul>
+<li>*<em>Cabeça (</em>head<em>):</em><em> Reúne a linha inicial (</em>request-line<em>) e um conjunto opcional de cabeçalhos HTTP (</em>headers*), terminando obrigatoriamente com uma linha em branco.</li>
+<li>*<em>Corpo (</em>body<em>):</em>* Um bloco opcional ao final da mensagem que transporta os dados enviados ao servidor (como formulários ou JSON).</li>
+</ul>
+<h3 id="1-1-a-request-line-o-cartao-de-visitas-do-pedido">1.1 A Request-line: o cartão de visitas do pedido</h3>
+<div class="table-responsive"><table><thead><tr><th>Parte da Request-line</th><th>O que representa</th><th>Exemplo prático</th></tr></thead><tbody><tr><td><strong>1. Método HTTP</strong></td><td>Define a ação que o cliente deseja realizar sobre o recurso.</td><td><code>GET</code>, <code>POST</code>, <code>QUERY</code></td></tr><tr><td><strong>2. Caminho (Alvo)</strong></td><td>O endereço do recurso desejado no servidor, sem protocolo ou domínio.</td><td><code>/</code> ou <code>/users</code></td></tr><tr><td><strong>3. Versão do HTTP</strong></td><td>Indica qual versão do protocolo a mensagem está seguindo.</td><td><code>HTTP/1.1</code></td></tr></tbody></table></div>
+<h3 id="1-2-headers-opcionais-os-metadados-do-pedido">1.2 Headers opcionais: os metadados do pedido</h3>
+<p>Cada cabeçalho funciona como uma etiqueta no formato <code>Nome: valor</code>:</p>
+<ul>
+<li>*<em>Cabeçalhos de requisição (</em>Request headers<em>):</em>* Fornecem contexto adicional sobre o cliente, como <code>Host</code> ou <code>Accept-Language: fr</code>.</li>
+<li>*<em>Cabeçalhos de representação (</em>Representation headers<em>):</em><em> Aparecem quando há um corpo (</em>body*) e descrevem como os dados estão formatados — como <code>Content-Type</code> e <code>Content-Length</code>.</li>
+</ul>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>GET / HTTP/1.1
+Host: developer.mozilla.org
+Accept-Language: fr</code></pre></div>
+<h3 id="1-3-o-body-quando-o-pedido-leva-dados-junto">1.3 O Body: quando o pedido leva dados junto</h3>
+<p>O corpo fica vazio em pedidos de leitura simples e é usado por métodos como <code>POST</code>, <code>PUT</code>, <code>PATCH</code> e <code>QUERY</code>:</p>
+<ul>
+<li><strong>Dados de formulário (<code>application/x-www-form-urlencoded</code>):</strong> Pares de chave e valor ligados por <code>&amp;</code>.</li>
+<li><strong>Dados estruturados em JSON (<code>application/json</code>):</strong> Formato organizado em chaves e valores <code>{ }</code>.</li>
+<li><strong>Dados em múltiplas partes (<code>multipart</code>):</strong> Divide o corpo em blocos separados por delimitadores (usado no envio de arquivos).</li>
+</ul>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>POST /users HTTP/1.1
+Host: example.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 49
+
+name=FirstName+LastName&amp;email=bsmth%40example.com</code></pre></div>
+<blockquote><p><strong>Resumo da seção:</strong> Toda requisição HTTP é dividida em cabeça (<em>request-line</em> + <em>headers</em>), uma linha em branco e um corpo (<em>body</em>) opcional. A <em>request-line</em> informa Método + Caminho + Versão.</p></blockquote>
+<h2 id="2-estrutura-das-respostas-responses-como-o-servidor-devolve-o-resultado">2. Estrutura das Respostas (Responses): Como o Servidor Devolve o Resultado</h2>
+<p>A resposta usa o mesmo esqueleto básico da requisição: uma linha inicial (<em>status-line</em>), um bloco de cabeçalhos, uma linha em branco separadora e um corpo opcional.</p>
+<h3 id="2-1-a-status-line-o-veredito-imediato-do-servidor">2.1 A Status-line: o veredito imediato do servidor</h3>
+<div class="table-responsive"><table><thead><tr><th>Parte da Status-line</th><th>O que representa</th><th>Exemplo prático</th></tr></thead><tbody><tr><td><strong>1. Versão do HTTP</strong></td><td>A versão do protocolo utilizada na resposta.</td><td><code>HTTP/1.1</code></td></tr><tr><td><strong>2. Código de Status</strong></td><td>Número de três dígitos indicando sucesso, redirecionamento ou falha.</td><td><code>200</code>, <code>201</code>, <code>404</code></td></tr><tr><td><strong>3. Mensagem de Status</strong></td><td>Descrição curta opcional para leitura humana.</td><td><code>OK</code>, <code>Created</code>, <code>Not Found</code></td></tr></tbody></table></div>
+<h3 id="2-2-headers-de-resposta-e-body">2.2 Headers de resposta e Body</h3>
+<ul>
+<li>*<em>Cabeçalhos de resposta (</em>Response headers<em>):</em>* Trazem contexto ou instruções, como <code>Date</code>, <code>Server</code>, <code>Cache-Control</code> e <code>Location</code>.</li>
+<li>*<em>Cabeçalhos de representação (</em>Representation headers<em>):</em>* Descrevem o corpo retornado, como <code>Content-Type</code> e <code>Content-Length</code> (ou <code>Transfer-Encoding: chunked</code>).</li>
+</ul>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>HTTP/1.1 201 Created
+Content-Type: application/json
+Location: http://example.com/users/123
+
+{
+  &quot;message&quot;: &quot;New user created&quot;,
+  &quot;user&quot;: {
+    &quot;id&quot;: 123,
+    &quot;firstName&quot;: &quot;Example&quot;,
+    &quot;lastName&quot;: &quot;Person&quot;,
+    &quot;email&quot;: &quot;bsmth@example.com&quot;
+  }
+}</code></pre></div>
+<blockquote><p><strong>Resumo da seção:</strong> A resposta HTTP devolve o resultado usando <em>status-line</em> (Versão + Código + Mensagem), <em>headers</em> de controle/representação, uma linha em branco e o <em>body</em> contendo o recurso buscado.</p></blockquote>
+<h2 id="3-os-principais-metodos-http-get-post-e-query">3. Os Principais Métodos HTTP: GET, POST e QUERY</h2>
+<p>A MDN classifica o comportamento dos métodos HTTP segundo três propriedades:</p>
+<ul>
+<li>*<em>Seguro (</em>Safe<em>):</em>* Caráter apenas de leitura; não altera o estado nem os dados no servidor.</li>
+<li>*<em>Idempotente (</em>Idempotent<em>):</em>* Enviar a mesma requisição uma ou várias vezes seguidas produz o mesmo efeito final no servidor.</li>
+<li>*<em>Cacheável (</em>Cacheable<em>):</em>* A resposta pode ser armazenada temporariamente para reutilização futura.</li>
+</ul>
+<div class="table-responsive"><table><thead><tr><th>Método</th><th>Finalidade Principal</th><th>Aceita Corpo (<em>Body</em>) na Requisição?</th><th>Seguro (<em>Safe</em>)</th><th>Idempotente</th><th>Cacheável</th></tr></thead><tbody><tr><td><strong>GET</strong></td><td>Buscar/ler um recurso sem modificar dados</td><td>Não deve conter corpo</td><td>Sim</td><td>Sim</td><td>Sim</td></tr><tr><td><strong>POST</strong></td><td>Enviar dados para processamento, criando recursos ou mudando estado</td><td>Sim</td><td>Não</td><td>Não</td><td>Condicional</td></tr><tr><td><strong>QUERY</strong></td><td>Iniciar consultas no servidor enviando parâmetros no corpo de forma segura</td><td>Sim</td><td>Sim</td><td>Sim</td><td>Sim</td></tr></tbody></table></div>
+<p>Outros métodos importantes incluem <code>HEAD</code> (retorna apenas os cabeçalhos de um <code>GET</code>, sem o corpo), <code>PUT</code> (substitui um recurso por completo), <code>PATCH</code> (atualiza parcialmente) e <code>DELETE</code> (remove um recurso).</p>
+<blockquote><p><strong>Resumo da seção:</strong> O <code>GET</code> apenas busca recursos de forma segura e sem corpo; o <code>POST</code> envia dados no corpo para processamento e altera o estado do servidor; e o <code>QUERY</code> permite enviar parâmetros no corpo para realizar consultas seguras, idempotentes e cacheáveis.</p></blockquote>
+<h2 id="4-juntando-tudo-um-dialogo-completo-na-pratica">4. Juntando Tudo: Um Diálogo Completo na Prática</h2>
+<ol>
+<li><strong>O cliente monta a requisição:</strong> Escolhe o método (<code>POST</code>), define <code>/users HTTP/1.1</code>, adiciona <code>Host</code> e <code>Content-Type</code>, pula uma linha em branco e envia os dados no <em>body</em>.</li>
+<li><strong>O servidor processa:</strong> Lê os cabeçalhos até a linha em branco, extrai o corpo conforme <code>Content-Length</code> e executa a operação.</li>
+<li><strong>O servidor responde:</strong> Devolve <code>HTTP/1.1 201 Created</code>, <code>Content-Type: application/json</code>, <code>Location</code>, uma linha em branco e o JSON resultante no <em>body</em>.</li>
+</ol>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 02</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="http" data-module-id="modulo-02"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-01.html" class="btn btn-outline">← Anterior: Módulo 01</a>
+	  <a href="modulo-03.html" class="btn btn-primary">Próximo: Módulo 03 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {"module_id": "modulo-02", "questions": [{"question": "Quais são os três elementos que compõem a request-line de uma requisição HTTP/1.1, nesta exata ordem?", "options": ["Versão do HTTP, Código de Status e Mensagem", "Método HTTP, Caminho (Alvo) e Versão do HTTP", "Host, Content-Type e Content-Length", "Protocolo, Domínio completo e Porta"], "answer": 1, "explanation": "A request-line resume o pedido em três partes separadas por espaço: Método HTTP + Caminho + Versão (ex.: GET /users HTTP/1.1)."}, {"question": "O que separa obrigatoriamente o bloco de cabeçalhos (headers) do corpo (body) em uma mensagem HTTP?", "options": ["Um ponto e vírgula (;)", "Uma linha em branco (CRLF)", "O cabeçalho End-Of-Head: true", "Uma tag HTML"], "answer": 1, "explanation": "Uma linha vazia marca o fim dos metadados (cabeça) e indica ao receptor que o corpo da mensagem começa logo abaixo, se houver."}, {"question": "Em uma requisição POST enviando dados em JSON, qual cabeçalho informa ao servidor o formato do corpo enviado?", "options": ["Accept-Language", "Content-Type: application/json", "Location", "Server"], "answer": 1, "explanation": "Content-Type é um cabeçalho de representação que especifica o formato do conteúdo presente no body (como application/json)."}, {"question": "Qual é a estrutura da status-line de uma resposta HTTP?", "options": ["Método + Caminho + Código de Status", "Versão do HTTP + Código de Status + Mensagem de Status opcional", "Código de Status + Content-Length + Data", "Host + Versão do HTTP + OK"], "answer": 1, "explanation": "A status-line inicia a resposta com Versão + Código de 3 dígitos + Mensagem curta opcional (ex.: HTTP/1.1 201 Created)."}, {"question": "Quando um método HTTP é classificado como 'Seguro' (Safe) pela documentação da MDN?", "options": ["Quando trafega exclusivamente sobre HTTPS com TLS 1.3", "Quando tem caráter apenas de leitura e não altera o estado nem os dados no servidor", "Quando exige autenticação via cabeçalho Authorization", "Quando nunca retorna códigos da família 5xx"], "answer": 1, "explanation": "Um método seguro realiza apenas leitura sem provocar alterações ou efeitos colaterais no estado do servidor."}, {"question": "O que significa dizer que um método HTTP é idempotente?", "options": ["Que ele nunca pode ser armazenado em cache", "Que enviar a mesma requisição uma vez ou várias vezes seguidas produz o mesmo efeito final no servidor", "Que ele sempre cria um novo registro a cada chamada", "Que ele não aceita cabeçalhos opcionais"], "answer": 1, "explanation": "Idempotência garante que repetir a mesma chamada (por exemplo, após uma queda de rede) resulte no mesmo estado final no servidor."}, {"question": "Por que o método POST não é considerado seguro nem idempotente por padrão?", "options": ["Porque o POST não aceita corpo (body) na requisição", "Porque envia dados para processamento que costumam alterar o estado do servidor (ex.: criar um novo registro a cada envio)", "Porque só pode ser usado para buscar arquivos estáticos", "Porque não retorna códigos da família 2xx"], "answer": 1, "explanation": "Enviar um POST duas vezes seguidas pode criar dois registros ou processar duas transações distintas no servidor."}, {"question": "Qual é a principal diferença entre os métodos GET e QUERY?", "options": ["O QUERY altera dados no banco, enquanto o GET apenas lê", "Ambos são seguros, idempotentes e cacheáveis, mas o QUERY aceita enviar parâmetros no corpo (body) da requisição", "O GET só funciona no HTTP/3 e o QUERY apenas no HTTP/1.0", "O QUERY não retorna corpo na resposta"], "answer": 1, "explanation": "O QUERY realiza consultas seguras e idempotentes no servidor assim como o GET, mas permite transportar os parâmetros da consulta no body."}, {"question": "Qual método HTTP deve ser usado para obter exatamente os mesmos cabeçalhos de um GET, porém sem baixar o corpo da resposta?", "options": ["PATCH", "OPTIONS", "HEAD", "DELETE"], "answer": 2, "explanation": "O método HEAD solicita apenas os metadados/cabeçalhos de um recurso sem transferir o corpo da resposta."}, {"question": "Qual cabeçalho de resposta costuma acompanhar o status 201 Created para indicar o endereço do novo recurso criado?", "options": ["Accept", "Location", "User-Agent", "If-None-Match"], "answer": 1, "explanation": "O cabeçalho Location informa a URL do recurso recém-criado (ou o destino de um redirecionamento)."}]};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3: Lógica Sequencial, Tempo (Clock) e Memória — Nand to Tetris e Code</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Arquitetura de Computadores</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Portas Lógicas e Álgebra Booleana</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Aritmética Binária e ALU</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="active">
+	    <span>03. Lógica Sequencial, Clock e Memória</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Linguagem de Máquina e Assembly Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Arquitetura e Construção da CPU Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Construção do Assembler</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Nesta Página</div>
+      <ul class="toc-list">
+	<li><a href="#combinacional-vs-sequencial">Do Agora ao Estado: Combinacional vs. Sequencial</a></li>
+	<li><a href="#realimentacao-latches-dff">Realimentação, Latches e o Data Flip-Flop (DFF)</a></li>
+	<li><a href="#construindo-memoria-dff-register">Construindo a Memória: Do DFF ao Register</a></li>
+	<li><a href="#memoria-ram">Memória RAM: Milhares de Registradores</a></li>
+	<li><a href="#contador-de-programa-pc">O Contador de Programa (PC)</a></li>
+	<li><a href="#implementacao-hdl">Implementação em HDL e Autoavaliação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-outline">← Anterior: Módulo 02</a>
+	  <a href="modulo-04.html" class="btn btn-primary">Próximo: Módulo 04 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 03</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p class="video-description">
+	    Visão geral sobre tempo discreto (clock), realimentação, Data Flip-Flop (DFF), construção de registradores, hierarquia da memória RAM e funcionamento do Program Counter (PC).
+	  </p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-03.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p class="video-note">
+	    Para reproduzir o vídeo localmente sem depender de <code>builder.py</code>, salve o arquivo de resumo em <code>videos/modulo-03.mp4</code> na mesma pasta deste módulo.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-3-logica-sequencial-clock-e-memoria">Módulo 3: Lógica Sequencial, Tempo (Clock) e Memória</h1>
+	  <p>
+	    Nos Módulos 1 e 2, construímos portas lógicas, somadores e a Unidade Lógica e Aritmética (ALU). Todos esses circuitos compartilham uma característica fundamental: eles vivem apenas no "agora". Assim que você muda as entradas de uma porta And ou da ALU, a saída muda imediatamente, sem guardar nenhuma lembrança do que aconteceu um instante antes.
+	  </p>
+	  <p>
+	    Para construir um computador real — capaz de guardar variáveis, listas, programas e saber em que passo da execução ele está —, o hardware precisa aprender a <strong>lembrar</strong>. Este módulo mostra como o conceito de <strong>tempo discreto</strong> e o uso controlado da <strong>realimentação</strong> permitem transformar portas lógicas sem memória em registradores, memórias RAM e contadores de programa.
+	  </p>
+
+	  <h2 id="combinacional-vs-sequencial">1. Do "Agora" ao Estado: Lógica Combinacional vs. Lógica Sequencial</h2>
+	  <p>
+	    Como humanos, achamos natural lembrar o significado de uma palavra ou o resultado de uma conta feita segundos atrás. Na eletrônica digital clássica, porém, os circuitos dos Módulos 1 e 2 seguem a <strong>lógica combinacional</strong>, que é totalmente independente do tempo: suas saídas dependem exclusivamente das entradas presentes naquele exato momento.
+	  </p>
+	  <p>
+	    Para dar memória ao computador, entramos no território da <strong>lógica sequencial</strong>, em que os chips passam a <strong>manter estado</strong> (<em>maintain state</em>) e responder à passagem do tempo. O segredo para organizar essa dimensão temporal sem caos é dividir o tempo contínuo em fatias discretas e regulares usando um sinal mestre chamado <strong>relógio (<em>clock</em>)</strong>.
+	  </p>
+	  <p>
+	    A tabela abaixo contrasta os dois paradigmas que agora convivem dentro do computador:
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Característica</th>
+		  <th>Lógica Combinacional (Módulos 1 e 2)</th>
+		  <th>Lógica Sequencial (Módulo 3)</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>Dependência temporal</td>
+		  <td>Independe do tempo; não possui <code>clock</code>.</td>
+		  <td>Sincronizada por ciclos discretos de <code>clock</code>.</td>
+		</tr>
+		<tr>
+		  <td>O que define a saída</td>
+		  <td>Apenas os valores atuais nas entradas.</td>
+		  <td>As entradas atuais <strong>e</strong> o estado armazenado anteriormente.</td>
+		</tr>
+		<tr>
+		  <td>Exemplos de chips</td>
+		  <td><code>Nand</code>, <code>Mux</code>, <code>HalfAdder</code>, <code>Add16</code>, <code>ALU</code>.</td>
+		  <td><code>DFF</code>, <code>Bit</code>, <code>Register</code>, <code>RAM8</code> até <code>RAM16K</code>, <code>PC</code>.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h3 id="como-o-clock-sincroniza-tudo">Como o Clock Sincroniza Tudo</h3>
+	  <p>
+	    No mundo físico, os elétrons levam um tempo real para atravessar fios e portas lógicas. Como garantir que um circuito sequencial não leia um valor pela metade enquanto a ALU ainda está terminando uma soma? Como explica <em>The Elements of Computing Systems</em> (<em>Nand to Tetris</em>), o truque do tempo discreto resolve isso com elegância: <strong>a duração de cada ciclo do <em>clock</em> é escolhida para ser ligeiramente maior do que o caminho mais longo que um bit precisa percorrer entre chips, somado ao cálculo interno mais demorado</strong>. Assim, ao final de cada ciclo, todas as saídas já estão estabilizadas e válidas.
+	  </p>
+	  <p>
+	    No simulador de hardware, cada unidade de tempo possui duas fases chamadas <strong>tick</strong> e <strong>tock</strong>: durante o <em>tick</em>, as entradas afetam o estado interno dos chips sequenciais; durante o <em>tock</em>, na transição para o próximo ciclo, as saídas externas são atualizadas para os novos valores. Já em <em>Code</em>, Charles Petzold mostra como esse pulso periódico nasce de um <strong>oscilador</strong> que alterna continuamente entre 0 e 1 em uma frequência medida em Hertz (por exemplo, 1 Hz equivale a um ciclo de 1 segundo).
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O <em>clock</em> transforma um conjunto de peças eletrônicas com atrasos físicos diferentes em uma orquestra sincronizada, garantindo que todos os dados estejam estáveis antes do próximo passo.</p>
+	  </blockquote>
+
+	  <h2 id="realimentacao-latches-dff">2. Realimentação, Latches e o Data Flip-Flop (DFF)</h2>
+	  <p>
+	    Como um circuito eletrônico consegue segurar um bit 0 ou 1 depois que você solta o botão? A resposta está na <strong>realimentação (<em>feedback</em>)</strong>: conectar a saída de um circuito de volta à sua própria entrada, criando um laço que sustenta o valor armazenado.
+	  </p>
+	  <p>
+	    Em <em>Code</em>, essa evolução começa com o <strong>D-type <em>latch</em></strong> (trava tipo D), um circuito de memória de 1 bit com duas entradas — <em>Data In</em> (<code>D</code> ou <code>DI</code>) e <em>Clock</em> (<code>Clk</code> ou <em>Write</em> <code>W</code>) — e uma saída <code>Q</code> (ou <code>DO</code>). Quando o sinal de controle está ativo (1), o <em>latch</em> copia o bit de entrada para a saída; quando o sinal volta para 0, o circuito "trava" (<em>latches onto</em>) aquele bit e continua emitindo <code>Q</code> indefinidamente, mesmo que a entrada mude. Agrupando oito <em>latches</em> com o sinal de controle compartilhado, Petzold constrói a memória de 1 byte.
+	  </p>
+
+	  <h3 id="data-flip-flop-dff">O Data Flip-Flop (DFF) no Projeto Hack</h3>
+	  <p>
+	    Para construir circuitos sincronizados maiores, <em>Code</em> utiliza <strong>flip-flops acionados por borda</strong> (<em>edge-triggered</em>), nos quais a saída só muda no exato instante em que o <em>clock</em> transita de 0 para 1. De forma equivalente, <em>Nand to Tetris</em> adota o <strong>Data Flip-Flop (<code>DFF</code>)</strong> como a peça primitiva fundamental de toda a memória do computador.
+	  </p>
+	  <p>
+	    O comportamento matemático do <code>DFF</code> ao longo do tempo discreto <em>t</em> é extremamente simples — ele funciona como um atraso de exatamente uma unidade de tempo:
+	  </p>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>equação</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>out(t) = in(t - 1)</code></pre>
+	  </div>
+	  <p>
+	    Em palavras simples: o bit que você coloca na entrada <code>in</code> do <code>DFF</code> durante o ciclo atual aparece na saída <code>out</code> no ciclo seguinte. Embora na eletrônica real um <code>DFF</code> seja construído com portas Nand em laços de realimentação (geralmente em configuração <em>master-slave</em>, em que o primeiro estágio grava no <em>tick</em> e o segundo atualiza no <em>tock</em>), o simulador do projeto trata o <code>DFF</code> como um chip nativo (<em>built-in</em>).
+	  </p>
+	  <p>
+	    Por quê? Porque o simulador proíbe laços de realimentação puramente combinacionais — como ligar a saída de uma porta <code>Not</code> de volta à sua entrada —, pois isso geraria uma oscilação descontrolada chamada <strong><em>data race</em></strong>. Um laço de realimentação só é válido em HDL quando passa por pelo menos um pino sincronizado pelo <em>clock</em> (como a entrada de um <code>DFF</code>), que introduz o atraso seguro de um ciclo.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O <code>DFF</code> é o "átomo" da memória no Módulo 3, assim como a porta <code>Nand</code> foi o átomo da lógica no Módulo 1. Todo chip que contém um <code>DFF</code>, direta ou indiretamente, torna-se automaticamente um chip sequencial.</p>
+	  </blockquote>
+
+	  <h2 id="construindo-memoria-dff-register">3. Construindo a Memória Passo a Passo: Do DFF ao Register</h2>
+	  <p>
+	    Com o <code>DFF</code> em mãos, surge uma pergunta natural: o <code>DFF</code> lembra um valor por apenas <em>um</em> ciclo de <em>clock</em> — como fazê-lo lembrar um bit para sempre, até que decidamos gravar um novo valor? A solução segue uma escada hierárquica clara: <code>DFF</code> → <code>Bit</code> (1 bit) → <code>Register</code> (16 bits) → <code>RAMn</code>.
+	  </p>
+
+	  <h3 id="registrador-1-bit">O Registrador de 1 Bit (Bit)</h3>
+	  <p>
+	    Para criar um <strong><code>Bit</code></strong> (registrador de 1 bit), precisamos de uma entrada de dados <code>in</code>, uma entrada de controle <code>load</code> (que indica quando queremos gravar um novo valor) e uma saída <code>out</code>. O comportamento desejado é:
+	  </p>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>hdl</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>// Comportamento lógico: se load(t) == 1 então out(t+1) = in(t) senão out(t+1) = out(t)
+Mux(a=dffOut, b=in, sel=load, out=muxOut);
+DFF(in=muxOut, out=dffOut, out=out);</code></pre>
+	  </div>
+	  <p>
+	    Se tentássemos apenas ligar a saída do <code>DFF</code> direto de volta à sua entrada junto com o fio <code>in</code>, o circuito falharia: não haveria pino <code>load</code> e estaríamos violando a regra de que cada pino só pode receber sinal de uma única fonte. A solução elegante de <em>Nand to Tetris</em> é colocar um <strong>Multiplexer (<code>Mux</code>)</strong> na frente do <code>DFF</code>, usando o pino <code>load</code> como seletor:
+	  </p>
+	  <ol>
+	    <li>A entrada <code>a</code> do <code>Mux</code> recebe a própria saída <code>out</code> do <code>DFF</code> (realimentação).</li>
+	    <li>A entrada <code>b</code> do <code>Mux</code> recebe a entrada externa <code>in</code>.</li>
+	    <li>O pino <code>sel</code> do <code>Mux</code> é ligado ao <code>load</code>: quando <code>load == 0</code>, o <code>DFF</code> recicla seu próprio valor continuamente; quando <code>load == 1</code>, o novo valor <code>in</code> entra no <code>DFF</code> e passa a ser reciclado a partir do ciclo seguinte.</li>
+	  </ol>
+
+	  <h3 id="registrador-16-bits">O Registrador de 16 Bits (Register)</h3>
+	  <p>
+	    Como o computador Hack opera com palavras de 16 bits, construir um <strong><code>Register</code></strong> completo é direto: basta alinhar <strong>16 chips <code>Bit</code> em paralelo</strong>. Todos compartilham o mesmo sinal <code>load</code>, enquanto cada <code>Bit</code> cuida de uma posição do barramento <code>in16</code> e emite sua respectiva saída em <code>out16</code>. Um detalhe arquitetural marcante é que o <code>Bit</code> é o único chip de todo o computador Hack que instancia o <code>DFF</code> diretamente; todos os módulos superiores herdam a sincronização indiretamente por meio dele.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Um registrador nasce da união entre memória (<code>DFF</code>) e escolha lógica (<code>Mux</code>): o <code>Mux</code> decide se o <code>DFF</code> deve manter o passado em loop ou aceitar um novo valor do presente.</p>
+	  </blockquote>
+
+	  <h2 id="memoria-ram">4. Memória RAM: Milhares de Registradores com Acesso Instantâneo</h2>
+	  <p>
+	    Um único registrador guarda apenas um número de 16 bits. Para armazenar programas e grandes volumes de dados, reunimos milhares de registradores em uma <strong>RAM</strong> (<em>Random Access Memory</em> — Memória de Acesso Aleatório). O nome "aleatório" significa que <strong>o tempo para ler ou escrever em qualquer endereço é praticamente o mesmo</strong>, não importa se o dado está na posição 0 ou na posição 16.383.
+	  </p>
+	  <p>
+	    No projeto <em>Nand to Tetris</em>, a memória RAM do computador Hack cresce em etapas modulares até atingir 16K (16.384 registradores de 16 bits), usando sempre a mesma interface (<code>in16</code>, <code>load</code>, <code>addressk</code> e <code>out16</code>):
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Chip</th>
+		  <th>Quantidade de Registradores (<em>n</em>)</th>
+		  <th>Bits de Endereço (<em>k</em>)</th>
+		  <th>Como é Construído</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><code>RAM8</code></td>
+		  <td>8</td>
+		  <td>3 bits (2<sup>3</sup> = 8)</td>
+		  <td>8 chips <code>Register</code></td>
+		</tr>
+		<tr>
+		  <td><code>RAM64</code></td>
+		  <td>64</td>
+		  <td>6 bits (2<sup>6</sup> = 64)</td>
+		  <td>8 chips <code>RAM8</code></td>
+		</tr>
+		<tr>
+		  <td><code>RAM512</code></td>
+		  <td>512</td>
+		  <td>9 bits (2<sup>9</sup> = 512)</td>
+		  <td>8 chips <code>RAM64</code></td>
+		</tr>
+		<tr>
+		  <td><code>RAM4K</code></td>
+		  <td>4.096</td>
+		  <td>12 bits (2<sup>12</sup> = 4.096)</td>
+		  <td>8 chips <code>RAM512</code></td>
+		</tr>
+		<tr>
+		  <td><code>RAM16K</code></td>
+		  <td>16.384</td>
+		  <td>14 bits (2<sup>14</sup> = 16.384)</td>
+		  <td>4 chips <code>RAM4K</code></td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <p>
+	    Em <em>Code</em>, Petzold ilustra essa mesma relação exponencial (2<sup><em>k</em></sup> endereços para <em>k</em> bits de endereço) construindo matrizes de memória com decodificadores: com 4 bits de endereço acessam-se 16 bytes; com 12 bits, 4.096 bytes; e com 16 bits, 65.536 bytes (64K).
+	  </p>
+
+	  <h3 id="segredo-do-enderecamento">O Segredo do Endereçamento: Combinacional na Leitura, Seletivo na Escrita</h3>
+	  <p>
+	    Os registradores dentro da RAM não têm etiquetas numéricas físicas. O que permite localizar exatamente o registrador desejado é uma superestrutura de portas combinacionais do Módulo 1:
+	  </p>
+	  <ul>
+	    <li><strong>Na leitura (quase instantânea):</strong> Um <strong>Multiplexer multi-vias</strong> (como <code>Mux8Way16</code> na <code>RAM8</code>) recebe as saídas de todos os registradores e usa o barramento <code>address</code> para encaminhar apenas o conteúdo do registrador escolhido para <code>out</code>. Como essa seleção usa lógica combinacional pura, a leitura independe do <em>clock</em> e do tamanho da RAM.</li>
+	    <li><strong>Na escrita (seletiva):</strong> O dado <code>in16</code> é enviado simultaneamente para todos os registradores, mas um <strong>Demultiplexer</strong> (como <code>DMux8Way</code>) combina o sinal <code>load</code> com <code>address</code> para ativar o pino <code>load</code> de <strong>apenas um</strong> registrador, fazendo os demais ignorarem a entrada.</li>
+	  </ul>
+	  <p>
+	    Quando passamos da <code>RAM8</code> para a <code>RAM64</code>, aplicamos um <strong>endereçamento hierárquico</strong> elegante: o endereço de 6 bits (digamos, <code>xxxyyy</code>) é fatiado ao meio. Os 3 bits mais significativos (<code>xxx</code>) escolhem qual dos 8 chips <code>RAM8</code> será acessado, e os 3 bits menos significativos (<code>yyy</code>) escolhem qual dos 8 registradores dentro daquela <code>RAM8</code> contém o dado. A mesma divisão de bits se repete até a <code>RAM16K</code>.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A RAM combina lógica sequencial (os registradores que guardam os dados) com lógica combinacional (<code>Mux</code> e <code>DMux</code> que decodificam o endereço), permitindo acesso direto a qualquer posição em tempo constante.</p>
+	  </blockquote>
+
+	  <h2 id="contador-de-programa-pc">5. O Contador de Programa (PC): Mantendo o Ritmo das Instruções</h2>
+	  <p>
+	    Além de guardar dados, o computador precisa controlar qual instrução do programa deve ser executada a cada momento. Para isso, o Módulo 3 constrói o <strong>Contador (<em>Counter</em>)</strong>, que no Módulo 5 receberá o nome de <strong>Program Counter (<code>PC</code>)</strong>.
+	  </p>
+	  <p>
+	    Na interface do <code>PC</code>, temos uma entrada <code>in16</code>, três bits de controle (<code>load</code>, <code>inc</code> e <code>reset</code>) e a saída <code>out16</code>. Diferentemente de um registrador comum, ele suporta quatro comportamentos possíveis, obedecendo a uma ordem estrita de prioridade (recomenda-se ativar no máximo um bit de controle por vez):
+	  </p>
+	  <ol>
+	    <li><strong><code>reset == 1</code>:</strong> Zera o contador no próximo ciclo (<code>out(t+1) = 0</code>), reiniciando o programa.</li>
+	    <li><strong><code>load == 1</code>:</strong> Carrega um novo endereço vindo de <code>in</code> (<code>out(t+1) = in(t)</code>), permitindo saltos (<em>jumps</em>) e desvios no código.</li>
+	    <li><strong><code>inc == 1</code>:</strong> Soma 1 ao valor atual (<code>out(t+1) = out(t) + 1</code>), avançando normalmente para a próxima instrução.</li>
+	    <li><strong>Todos os controles em <code>0</code>:</strong> Mantém o valor atual congelado (<code>out(t+1) = out(t)</code>).</li>
+	  </ol>
+	  <p>
+	    Internamente, o <code>PC</code> é uma síntese dos três primeiros módulos: ele usa um <strong><code>Register</code></strong> (Módulo 3) para guardar o endereço, um <strong><code>Inc16</code></strong> (Módulo 2) para calcular <code>out + 1</code>, e uma cadeia de <strong><code>Mux16</code></strong> (Módulo 1) para decidir se a entrada do registrador receberá <code>0</code>, <code>in</code>, <code>out + 1</code> ou o próprio <code>out</code>.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O <code>PC</code> une portas seletoras, aritmética de incremento e memória em um único chip que funciona como o "dedo apontador" da CPU sobre as instruções de um programa.</p>
+	  </blockquote>
+
+	  <h2 id="implementacao-hdl">6. Implementação em HDL e Autoavaliação</h2>
+	  <p>
+	    Ao implementar os chips do Projeto 3 (<code>Bit</code>, <code>Register</code>, <code>RAM8</code>, <code>RAM64</code>, <code>RAM512</code>, <code>RAM4K</code>, <code>RAM16K</code> e <code>PC</code>) em HDL, duas regras práticas garantem que a simulação ocorra sem travamentos:
+	  </p>
+	  <ol>
+	    <li><strong>Use o <code>DFF</code> nativo e os chips <em>built-in</em>:</strong> Utilize o <code>DFF</code> fornecido pelo simulador dentro do <code>Bit</code> e prefira as versões <em>built-in</em> de <code>Mux</code>, <code>Mux16</code>, <code>Mux8Way16</code>, <code>DMux8Way</code> e <code>Inc16</code> para manter o simulador rápido.</li>
+	    <li><strong>Atenção aos laços de realimentação:</strong> Nunca conecte a saída de um chip combinacional de volta à sua própria entrada. Sempre que precisar alimentar um pino com o valor anterior (como no <code>Bit</code> ou no <code>PC</code>), certifique-se de que o caminho passe por um <code>DFF</code> ou <code>Register</code> (que contém um <code>DFF</code> internamente).</li>
+	  </ol>
+
+	  <h3 id="perguntas-rapidas">Perguntas Rápidas para Conferir seu Entendimento</h3>
+	  <p>
+	    Antes de seguir para o Módulo 4 (Linguagem de Máquina e Programação em Baixo Nível), teste sua compreensão respondendo às quatro perguntas abaixo e confira o gabarito:
+	  </p>
+	  <ol>
+	    <li><strong>Por que a duração de um ciclo do <em>clock</em> precisa ser ligeiramente maior do que o caminho e o cálculo mais lentos do circuito?</strong></li>
+	    <li><strong>Qual é a função do <code>Mux</code> dentro do chip <code>Bit</code>?</strong></li>
+	    <li><strong>Por que a leitura de um endereço em uma <code>RAM16K</code> leva praticamente o mesmo tempo que a leitura em uma <code>RAM8</code>, sem depender do <em>clock</em>?</strong></li>
+	    <li><strong>Se um <code>PC</code> receber <code>reset=0</code>, <code>load=1</code> e <code>inc=1</code> ao mesmo tempo, o que acontecerá no próximo ciclo de <em>clock</em>?</strong></li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção — Gabarito resumido:</strong> (1) Para garantir que todos os sinais elétricos tenham tempo suficiente para percorrer os fios e estabilizar nas portas lógicas antes que os chips sequenciais gravem o resultado no próximo ciclo. (2) Ele seleciona se o <code>DFF</code> receberá um novo valor vindo da entrada <code>in</code> (quando <code>load == 1</code>) ou se continuará reciclando o próprio valor armazenado <code>out</code> (quando <code>load == 0</code>). (3) Porque o roteamento até o registrador escolhido é feito por lógica combinacional (multiplexadores guiados pelos bits de endereço), que é independente do <em>clock</em>. (4) Como <code>load</code> tem prioridade sobre <code>inc</code> na especificação do <code>PC</code>, o contador carregará o valor presente na entrada <code>in</code> (ignorando o incremento).</p>
+	  </blockquote>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 03</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="arquitetura-computadores" data-module-id="modulo-03"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-outline">← Anterior: Módulo 02</a>
+	  <a href="modulo-04.html" class="btn btn-primary">Próximo: Módulo 04 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-03",
+      "questions": [
+	{
+	  "question": "Qual é a principal diferença entre lógica combinacional e lógica sequencial?",
+	  "options": [
+	    "A lógica sequencial mantém estado interno e é sincronizada por um clock, enquanto a combinacional depende apenas das entradas atuais",
+	    "A lógica combinacional usa DFFs internos, enquanto a sequencial usa apenas portas Nand",
+	    "A lógica sequencial só funciona para operações matemáticas de ponto flutuante",
+	    "A lógica combinacional depende do ciclo de clock para atualizar suas saídas"
+	  ],
+	  "answer": 0,
+	  "explanation": "Circuitos combinacionais produzem saídas baseadas exclusivamente nas entradas atuais; circuitos sequenciais mantêm estado e respondem a ciclos discretos de clock."
+	},
+	{
+	  "question": "Por que o período de cada ciclo de clock é escolhido para ser ligeiramente maior do que o atraso máximo dos fios e cálculos do circuito?",
+	  "options": [
+	    "Para reduzir o consumo de energia da memória RAM",
+	    "Para garantir que todos os sinais estabilizem antes de serem gravados no próximo ciclo",
+	    "Para permitir que o simulador execute laços combinacionais sem DFF",
+	    "Para dobrar a largura dos barramentos de 16 bits para 32 bits"
+	  ],
+	  "answer": 1,
+	  "explanation": "O tempo extra garante que os elétrons percorram o caminho mais longo e as portas lógicas estabilizem antes da transição do clock."
+	},
+	{
+	  "question": "Qual equação descreve o comportamento temporal fundamental do Data Flip-Flop (DFF) no projeto Hack?",
+	  "options": [
+	    "out(t) = in(t + 1)",
+	    "out(t) = !in(t)",
+	    "out(t) = in(t - 1)",
+	    "out(t) = in(t) & clock(t)"
+	  ],
+	  "answer": 2,
+	  "explanation": "O DFF atua como um atraso unitário de tempo: o valor aplicado em in durante o ciclo t-1 surge em out no ciclo t."
+	},
+	{
+	  "question": "O que acontece no simulador de hardware se conectarmos a saída de um chip puramente combinacional diretamente de volta à sua própria entrada?",
+	  "options": [
+	    "Ele se transforma automaticamente em um registrador de 16 bits",
+	    "Ele armazena o bit indefinidamente sem precisar de clock",
+	    "Ele reduz pela metade o tempo de propagação da ALU",
+	    "O simulador proíbe o circuito por causar oscilação descontrolada (data race)"
+	  ],
+	  "answer": 3,
+	  "explanation": "Laços puramente combinacionais geram data race; qualquer realimentação válida deve passar por um chip sincronizado pelo clock, como o DFF."
+	},
+	{
+	  "question": "Qual é o papel do Multiplexer (Mux) na construção do registrador de 1 bit (Bit)?",
+	  "options": [
+	    "Escolher entre reciclar o valor armazenado out (load=0) ou gravar o novo valor in (load=1) no DFF",
+	    "Converter o sinal do clock de Hz para segundos",
+	    "Somar 1 ao bit armazenado sempre que load for igual a 0",
+	    "Dividir o barramento de 16 bits em dois barramentos de 8 bits"
+	  ],
+	  "answer": 0,
+	  "explanation": "O Mux usa load como seletor para alimentar o DFF com sua própria saída (mantendo o estado) ou com a nova entrada in."
+	},
+	{
+	  "question": "Quantos bits de endereço são necessários para endereçar todos os 16.384 registradores de uma RAM16K?",
+	  "options": [
+	    "12 bits",
+	    "14 bits",
+	    "16 bits",
+	    "8 bits"
+	  ],
+	  "answer": 1,
+	  "explanation": "Como 2^14 = 16.384, são necessários exatamente 14 bits de endereço para selecionar qualquer registrador na RAM16K."
+	},
+	{
+	  "question": "Como a RAM64 utiliza um endereço de 6 bits (xxxyyy) para localizar um registrador específico?",
+	  "options": [
+	    "Usa todos os 6 bits simultaneamente em um único Mux64Way",
+	    "Ignora os 3 bits mais significativos e usa apenas os 3 inferiores",
+	    "Usa 3 bits para escolher uma das 8 RAM8 e os outros 3 bits para escolher o Register dentro dela",
+	    "Converte os 6 bits em complemento de dois antes da leitura"
+	  ],
+	  "answer": 2,
+	  "explanation": "O endereçamento é hierárquico: uma metade dos bits seleciona o bloco RAM8 e a outra metade seleciona o registrador interno."
+	},
+	{
+	  "question": "Por que a leitura de qualquer endereço na RAM ocorre em tempo constante, independentemente do tamanho da memória?",
+	  "options": [
+	    "Porque o clock acelera proporcionalmente ao número de registradores",
+	    "Porque a leitura usa apenas portas DFF em série",
+	    "Porque o PC pré-carrega todos os endereços na ALU",
+	    "Porque o roteamento de saída é feito por multiplexadores combinacionais guiados pelo endereço"
+	  ],
+	  "answer": 3,
+	  "explanation": "Multiplexadores combinacionais encaminham diretamente o registrador endereçado para a saída sem depender de ciclos de clock."
+	},
+	{
+	  "question": "Qual é a ordem estrita de prioridade dos pinos de controle do Contador de Programa (PC)?",
+	  "options": [
+	    "reset > load > inc > manter valor atual",
+	    "inc > load > reset > manter valor atual",
+	    "load > inc > reset > manter valor atual",
+	    "reset > inc > load > manter valor atual"
+	  ],
+	  "answer": 0,
+	  "explanation": "No PC do Hack, reset tem a maior prioridade (zera), seguido por load (salta para in), inc (incrementa em 1) e por fim manter o valor."
+	},
+	{
+	  "question": "Quais componentes dos Módulos 1, 2 e 3 são combinados internamente para construir o chip PC?",
+	  "options": [
+	    "HalfAdder, FullAdder e RAM8",
+	    "Register, Inc16 e Mux16",
+	    "ALU, DMux8Way e DFF direto",
+	    "And16, Or8Way e RAM16K"
+	  ],
+	  "answer": 1,
+	  "explanation": "O PC combina um Register (armazenamento), um Inc16 (soma 1) e uma cadeia de Mux16 para selecionar entre 0, in, out+1 e out."
+	}
+      ]
+    };
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

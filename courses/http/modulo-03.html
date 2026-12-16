@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ciclo de Vida, Conexões e Negociação de Conteúdo — HTTP: Da Base à Prática na Web</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Redes &amp; Web</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">HTTP: Da Base à Prática na Web</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item"><a href="modulo-01.html" class=""><span>01. Fundamentos e Evolução</span><span class="status-dot" data-progress-key="http:modulo-01"></span></a></li>
+<li class="sidebar-item"><a href="modulo-02.html" class=""><span>02. Anatomia e Métodos</span><span class="status-dot" data-progress-key="http:modulo-02"></span></a></li>
+<li class="sidebar-item"><a href="modulo-03.html" class="active"><span>03. Conexões e MIME Types</span><span class="status-dot" data-progress-key="http:modulo-03"></span></a></li>
+<li class="sidebar-item"><a href="modulo-04.html" class=""><span>04. Status Codes e Cookies</span><span class="status-dot" data-progress-key="http:modulo-04"></span></a></li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#1-a-camada-de-transporte-por-que-o-http-depende-do-tcp">1. A Camada de Transporte: Por Que o HTTP Depende do TCP</a></li>
+<li><a href="#2-conexoes-curtas-vs-persistentes-do-http-1-0-ao-keep-alive">2. Conexões Curtas vs. Persistentes: Do HTTP/1.0 ao keep-alive</a></li>
+<li><a href="#3-negociacao-de-conteudo-e-mime-types-falando-a-mesma-lingua">3. Negociação de Conteúdo e MIME Types: Falando a Mesma Língua</a></li>
+<li><a href="#4-tudo-em-acao-carregando-uma-pagina-real-na-mesma-conexao">4. Tudo em Ação: Carregando Uma Página Real na Mesma Conexão</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-02.html" class="btn btn-outline">← Anterior: Módulo 02</a>
+	  <a href="modulo-04.html" class="btn btn-primary">Próximo: Módulo 04 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 03</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p style="margin: 0 0 12px; font-size: 0.9rem; color: var(--text-secondary);">A Estrada de Ferro (NotebookLM): abrir trilhos TCP vs. reaproveitar conexões persistentes.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-03.mp4" type="video/mp4" />
+	      Seu navegador não suporta a tag de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p style="margin: 10px 0 0; font-size: 0.8rem; color: var(--text-muted);">
+	    Salve o vídeo gerado no NotebookLM em <code>courses/http/videos/modulo-03.mp4</code> e rode <code>python3 build.py</code> para atualizar.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="transporte-conexoes-e-negociacao-de-conteudo-em-http">Transporte, Conexões e Negociação de Conteúdo em HTTP</h1>
+<p>Neste guia, vamos explorar a relação entre o HTTP e a camada de transporte (TCP), a evolução das conexões curtas para as conexões persistentes (<em>keep-alive</em>) e o mecanismo de negociação de conteúdo baseado em MIME Types.</p>
+<h2 id="1-a-camada-de-transporte-por-que-o-http-depende-do-tcp">1. A Camada de Transporte: Por Que o HTTP Depende do TCP</h2>
+<p>O HTTP atua na camada de aplicação e delega a entrega dos pacotes para a camada de transporte. O que o HTTP exige da camada abaixo dele é confiabilidade — garantir que nenhuma mensagem se perca pelo caminho.</p>
+<div class="table-responsive"><table><thead><tr><th>Protocolo</th><th>Camada</th><th>Característica Principal</th><th>Relação com o HTTP</th></tr></thead><tbody><tr><td><strong>HTTP</strong></td><td>Aplicação</td><td>Define a estrutura das mensagens (<em>requests</em> e <em>responses</em>), métodos e cabeçalhos.</td><td>Depende de um transporte confiável abaixo dele para entregar as mensagens intactas.</td></tr><tr><td><strong>TCP</strong> (<em>Transmission Control Protocol</em>)</td><td>Transporte</td><td>É confiável e orientado à conexão: exige abertura prévia e garante entrega ordenada sem perda.</td><td>Base padrão do HTTP/1.x e HTTP/2.</td></tr><tr><td><strong>UDP</strong> (<em>User Datagram Protocol</em>)</td><td>Transporte</td><td>Não é confiável por padrão (envia pacotes sem garantia de entrega ou conexão prévia).</td><td>Base para o QUIC (usado no HTTP/3), que adiciona confiabilidade própria sobre o UDP.</td></tr></tbody></table></div>
+<h3 id="a-exigencia-da-abertura-previa-de-conexao">A exigência da abertura prévia de conexão</h3>
+<p>Antes de enviar <code>GET / HTTP/1.1</code>, o cliente precisa estabelecer uma conexão TCP com o servidor (porta padrão <code>80</code> para HTTP). Essa preparação inicial — o <em>handshake</em> TCP — exige várias idas e vindas pela rede (<em>round-trips</em>).</p>
+<blockquote><p><strong>Resumo da seção:</strong> O HTTP vive na camada de aplicação e confia no TCP porque precisa de entrega confiável sem perda de mensagens, exigindo um <em>handshake</em> TCP prévio antes de enviar requisições.</p></blockquote>
+<h2 id="2-conexoes-curtas-vs-persistentes-do-http-1-0-ao-keep-alive">2. Conexões Curtas vs. Persistentes: Do HTTP/1.0 ao keep-alive</h2>
+<p>Além do atraso do <em>handshake</em>, o TCP possui o mecanismo <em>TCP slow start</em>: uma conexão recém-aberta (&quot;fria&quot;) começa transmitindo devagar e acelera gradualmente à medida que fica &quot;aquecida&quot; (<em>warm</em>).</p>
+<ul>
+<li>*<em>Conexões curtas (</em>short-lived connections<em>) no HTTP/1.0:</em>* Abriria uma nova conexão TCP para o HTML, fechava; abria outra para o CSS, fechava; outra para cada JS e imagem. No HTTP/1.1, isso só ocorre se for enviado <code>Connection: close</code>.</li>
+<li>*<em>Conexões persistentes (</em>keep-alive<em>) no HTTP/1.1:</em>* Mantém a conexão TCP aberta por padrão para reutilizá-la em vários arquivos seguidos. O servidor pode informar o tempo mínimo de ociosidade via cabeçalho <code>Keep-Alive</code>.</li>
+<li>*<em>Comportamento </em>hop-by-hop<em> e limitações:</em><em> <code>Connection</code> e <code>Keep-Alive</code> valem apenas entre dois nós consecutivos da rede. No HTTP/1.1 ainda existe o bloqueio de cabeça de linha (</em>head-of-line blocking*), contornado pelos navegadores abrindo até 6 conexões TCP paralelas por domínio (superado pela multiplexação do HTTP/2).</li>
+</ul>
+<div class="table-responsive"><table><thead><tr><th>Aspecto</th><th>Conexões Curtas (Padrão HTTP/1.0)</th><th>Conexões Persistentes (Padrão HTTP/1.1)</th></tr></thead><tbody><tr><td><strong>Ciclo da conexão TCP</strong></td><td>Abre uma conexão nova para cada arquivo e fecha em seguida.</td><td>Mantém a mesma conexão aberta para múltiplas requisições seguidas.</td></tr><tr><td><strong>Desempenho</strong></td><td>Lento: repete o <em>handshake</em> TCP e sofre com conexões frias (<em>TCP slow start</em>).</td><td>Muito mais rápido: economiza <em>handshakes</em> e usa a conexão já aquecida.</td></tr><tr><td><strong>Como ativar ou desativar</strong></td><td>Padrão no HTTP/1.0; no HTTP/1.1 ocorre com <code>Connection: close</code>.</td><td>Padrão no HTTP/1.1; pode usar <code>Connection: keep-alive</code> e <code>Keep-Alive</code>.</td></tr></tbody></table></div>
+<blockquote><p><strong>Resumo da seção:</strong> Enquanto o HTTP/1.0 abria uma conexão TCP para cada arquivo, o HTTP/1.1 adotou conexões persistentes por padrão (<em>keep-alive</em>), reaproveitando a conexão já aquecida.</p></blockquote>
+<h2 id="3-negociacao-de-conteudo-e-mime-types-falando-a-mesma-lingua">3. Negociação de Conteúdo e MIME Types: Falando a Mesma Língua</h2>
+<p>A Negociação de Conteúdo (<em>Content Negotiation</em>) permite que cliente e servidor escolham a melhor versão de um recurso (formato, idioma ou compactação). O padrão da Web é a negociação conduzida pelo servidor (<em>server-driven</em>).</p>
+<h3 id="como-o-cliente-avisa-suas-preferencias">Como o cliente avisa suas preferências</h3>
+<ul>
+<li><strong><code>Accept</code> (Formato dos dados):</strong> Lista os tipos MIME aceitos e pode usar o fator de qualidade <code>q</code> (ex.: <code>Accept: text/html,application/xhtml+xml,application/xml;q=0.9,<em>/</em>;q=0.8</code>).</li>
+<li><strong><code>Accept-Language</code> (Idioma):</strong> Dica do idioma preferido (ex.: <code>Accept-Language: en-US,en;q=0.5</code>).</li>
+<li><strong><code>Accept-Encoding</code> (Compressão):</strong> Algoritmos suportados pelo cliente (ex.: <code>gzip, deflate, br, zstd</code>).</li>
+</ul>
+<p>Caso não consiga atender ao formato ou não suporte o tipo enviado, o servidor pode retornar <code>406 Not Acceptable</code> ou <code>415 Unsupported Media Type</code>.</p>
+<h3 id="como-o-servidor-responde-usando-mime-types">Como o servidor responde usando MIME Types</h3>
+<p>O servidor informa o formato entregue no cabeçalho <code>Content-Type</code> seguindo o padrão <code>type/subtype</code> (ex.: <code>text/plain;charset=UTF-8</code>). Navegadores modernos confiam no <code>Content-Type</code> — e não apenas na extensão do arquivo — para decidir como exibir ou executar o conteúdo.</p>
+<div class="table-responsive"><table><thead><tr><th>MIME Type ou Cabeçalho</th><th>Significado / Função</th><th>Uso Prático na Web</th></tr></thead><tbody><tr><td><code>text/html</code></td><td>Documento HTML</td><td>Páginas web estruturadas lidas pelo navegador.</td></tr><tr><td><code>text/css</code></td><td>Folha de estilos CSS</td><td>Obrigatório para que o navegador aplique o visual da página.</td></tr><tr><td><code>text/javascript</code></td><td>Código JavaScript</td><td>Padrão oficial para scripts executados na página.</td></tr><tr><td><code>application/json</code></td><td>Dados em formato JSON</td><td>Padrão usado por APIs para trocar dados estruturados.</td></tr><tr><td><code>text/plain</code></td><td>Texto puro</td><td>Texto simples sem formatação.</td></tr><tr><td><code>application/octet-stream</code></td><td>Arquivo binário genérico</td><td>Navegadores geralmente sugerem &quot;Salvar como&quot;.</td></tr><tr><td><code>image/png</code>, <code>image/jpeg</code>, <code>image/webp</code>, <code>image/svg+xml</code></td><td>Formatos de imagem</td><td>Imagens estáticas, fotos e vetores na Web.</td></tr><tr><td><code>Content-Encoding</code> e <code>Content-Language</code></td><td>Cabeçalhos de resposta</td><td>Informam compressão (ex.: <code>br</code>) e idioma aplicados.</td></tr><tr><td><code>Vary</code></td><td>Cabeçalho de controle de cache</td><td>Avisa aos caches quais cabeçalhos (<code>Accept-Encoding</code>, <code>Accept-Language</code>) definiram a resposta.</td></tr></tbody></table></div>
+<blockquote><p><strong>Resumo da seção:</strong> A negociação de conteúdo alinha formato (<code>Accept</code>), idioma (<code>Accept-Language</code>) e compressão (<code>Accept-Encoding</code>). O servidor confirma via <code>Content-Type</code> com o MIME Type adequado e orienta caches intermediários com <code>Vary</code>.</p></blockquote>
+<h2 id="4-tudo-em-acao-carregando-uma-pagina-real-na-mesma-conexao">4. Tudo em Ação: Carregando Uma Página Real na Mesma Conexão</h2>
+<div class="code-block-wrapper"><div class="code-block-header"><span>http</span><button type="button" class="copy-btn">Copiar</button></div><pre><code>GET /en-US/docs/ HTTP/1.1
+Host: developer.mozilla.org
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+Accept-Language: en-US,en;q=0.5
+Accept-Encoding: gzip, deflate, br, zstd
+Connection: keep-alive
+
+HTTP/1.1 200 OK
+content-encoding: br
+content-type: text/html
+vary: Accept-Encoding
+content-length: 26178</code></pre></div>
+<p>Na mesma conexão TCP já aquecida, o navegador reutiliza o canal para buscar o CSS (<code>/static/css/main.9e7d1ce5.css</code> com <code>Accept: text/css,<em>/</em>;q=0.1</code>) e o JavaScript sem precisar de um novo <em>handshake</em>.</p>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 03</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="http" data-module-id="modulo-03"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-02.html" class="btn btn-outline">← Anterior: Módulo 02</a>
+	  <a href="modulo-04.html" class="btn btn-primary">Próximo: Módulo 04 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {"module_id": "modulo-03", "questions": [{"question": "Por que o HTTP clássico (HTTP/1.x e HTTP/2) foi construído sobre o TCP em vez do UDP puro?", "options": ["Porque o TCP não exige abertura de conexão prévia", "Porque o HTTP exige entrega confiável e ordenada sem perda de pacotes na camada de transporte", "Porque o UDP só funciona em redes locais", "Porque o TCP comprime automaticamente arquivos HTML e CSS"], "answer": 1, "explanation": "O TCP garante entrega ordenada e sem perda de pacotes, requisito essencial para o HTTP clássico; o UDP puro não oferece essa garantia."}, {"question": "O que é o handshake TCP no início de uma sessão HTTP?", "options": ["A negociação de idioma entre cliente e servidor", "A troca prévia de mensagens de confirmação para abrir o canal TCP antes do envio de dados HTTP", "A compactação dos cabeçalhos usando Gzip", "O encerramento imediato da conexão após cada resposta"], "answer": 1, "explanation": "Antes de enviar GET / HTTP/1.1, o cliente precisa abrir a conexão TCP por meio de trocas prévias (round-trips) chamadas handshake."}, {"question": "Como o mecanismo 'TCP slow start' afeta o desempenho das conexões curtas no HTTP/1.0?", "options": ["Faz com que conexões recém-abertas ('frias') comecem enviando dados devagar a cada novo arquivo", "Bloqueia arquivos maiores que 10 KB", "Impede o uso do cabeçalho Content-Type", "Força o navegador a usar apenas uma aba por vez"], "answer": 0, "explanation": "Toda conexão TCP recém-aberta inicia devagar (slow start) e acelera com o uso; abrir uma conexão nova por arquivo desperdiça essa aceleração."}, {"question": "No HTTP/1.1, qual cabeçalho força o encerramento da conexão TCP logo após a resposta atual?", "options": ["Connection: keep-alive", "Connection: close", "Vary: Accept-Encoding", "Content-Length: 0"], "answer": 1, "explanation": "Embora conexões persistentes sejam o padrão no HTTP/1.1, enviar Connection: close instrui o encerramento da conexão após aquela troca."}, {"question": "Como os navegadores contornam o bloqueio de cabeça de linha (head-of-line blocking) no HTTP/1.1?", "options": ["Abrindo até cerca de 6 conexões TCP paralelas para o mesmo domínio", "Convertendo todas as requisições para UDP", "Ignorando arquivos CSS e JavaScript", "Usando exclusivamente o método HEAD"], "answer": 0, "explanation": "Para baixar múltiplos recursos sem esperar um único canal sequencial, navegadores abrem até 6 conexões TCP simultâneas por domínio no HTTP/1.1."}, {"question": "Na negociação de conteúdo conduzida pelo servidor, qual cabeçalho o cliente envia para indicar os formatos de mídia suportados?", "options": ["Content-Type", "Accept", "Server", "Location"], "answer": 1, "explanation": "O cliente usa o cabeçalho Accept (opcionalmente com pesos q) para listar os MIME types que aceita receber."}, {"question": "Qual código de status o servidor retorna quando não consegue atender a nenhum dos formatos aceitos pelo cliente na negociação de conteúdo?", "options": ["200 OK", "304 Not Modified", "406 Not Acceptable", "502 Bad Gateway"], "answer": 2, "explanation": "O código 406 Not Acceptable indica que o servidor não possui uma representação compatível com os cabeçalhos Accept enviados."}, {"question": "O que acontece se um servidor entregar um arquivo de estilos CSS com o cabeçalho Content-Type: text/plain?", "options": ["O navegador aplica os estilos normalmente pela extensão .css", "O navegador moderno confia no Content-Type e ignora o arquivo em vez de aplicá-lo como folha de estilos", "O navegador converte o texto em JSON", "O servidor fecha a conexão com erro 500"], "answer": 1, "explanation": "Navegadores modernos seguem rigorosamente o MIME type informado em Content-Type (que deve ser text/css) e não apenas a extensão da URL."}, {"question": "Qual é o MIME type oficial e recomendado para arquivos JavaScript na Web?", "options": ["application/octet-stream", "text/javascript", "text/plain", "multipart/form-data"], "answer": 1, "explanation": "Segundo a MDN, text/javascript é o MIME type padrão oficial para scripts executados no navegador."}, {"question": "Para que serve o cabeçalho de resposta Vary (por exemplo, Vary: Accept-Language)?", "options": ["Para criptografar o corpo da resposta", "Para instruir caches a armazenarem versões separadas do recurso conforme os cabeçalhos da requisição indicados", "Para definir o tempo de expiração de um cookie", "Para indicar o tamanho exato em bytes do arquivo"], "answer": 1, "explanation": "O cabeçalho Vary evita que um cache entregue uma resposta em inglês para um usuário que pediu em português, separando versões por cabeçalho."}]};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

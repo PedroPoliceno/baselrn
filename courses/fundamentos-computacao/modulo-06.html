@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 6: Construção do Assembler e a Ponte para o Software — Nand to Tetris e Code</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Arquitetura de Computadores</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Portas Lógicas e Álgebra Booleana</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Aritmética Binária e ALU</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Lógica Sequencial, Clock e Memória</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Linguagem de Máquina e Assembly Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Arquitetura e Construção da CPU Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="active">
+	    <span>06. Construção do Assembler</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Nesta Página</div>
+      <ul class="toc-list">
+	<li><a href="#papel-do-assembler">O Papel do Assembler: Simbólico ao Binário</a></li>
+	<li><a href="#simbolos-e-symboltable">Símbolos e a Tabela de Símbolos</a></li>
+	<li><a href="#algoritmo-duas-passagens">O Algoritmo em Duas Passagens</a></li>
+	<li><a href="#arquitetura-modular-hackassembler">Arquitetura Modular do HackAssembler</a></li>
+	<li><a href="#torre-de-abstracao">Subindo a Torre de Abstração</a></li>
+	<li><a href="#autoavaliacao-final">Autoavaliação Final do Módulo 6</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-05.html" class="btn btn-outline">← Anterior: Módulo 05</a>
+	  <a href="../../index.html" class="btn btn-primary">Concluir Curso ✓</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 06</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p class="video-description">
+	    Visão geral sobre a construção do Assembler Hack em duas passagens, gerenciamento da SymbolTable, divisão modular (Parser, Code, SymbolTable) e a torre de abstração até o Sistema Operacional.
+	  </p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-06.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p class="video-note">
+	    Para reproduzir o vídeo localmente sem depender de <code>builder.py</code>, salve o arquivo de resumo em <code>videos/modulo-06.mp4</code> na mesma pasta deste módulo.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-6-construcao-do-assembler">Módulo 6: Construção do Assembler e a Ponte para o Software</h1>
+	  <p>
+	    No Módulo 5, conectamos a ALU, os registradores, a Memory e a ROM32K para dar vida ao computador Hack. No entanto, esse hardware enxerga exclusivamente sequências de 0s e 1s, enquanto nós, humanos, preferimos programar usando palavras simbólicas, comentários, rótulos como <code>(LOOP)</code> e variáveis como <code>@soma</code>. Quem constrói a ponte entre esses dois mundos é o <strong><em>Assembler</em></strong> — o primeiro tradutor da hierarquia de software.
+	  </p>
+	  <p>
+	    Neste módulo final, você verá como um <em>assembler</em> analisa (<em>parses</em>) um programa <code>.asm</code>, resolve referências simbólicas usando uma <strong>tabela de símbolos</strong> em duas passagens e gera o código binário <code>.hack</code> executável, abrindo caminho para os compiladores, máquinas virtuais e sistemas operacionais que completam um computador moderno.
+	  </p>
+
+	  <h2 id="papel-do-assembler">1. O Papel do Assembler: Da Notação Simbólica ao Código Binário</h2>
+	  <p>
+	    Programar diretamente em código de máquina exige lembrar códigos numéricos de operação e recalcular manualmente o endereço de cada salto sempre que uma linha é inserida ou removida. Para eliminar esse trabalho tedioso, escrevemos programas em arquivos de texto <code>.asm</code> contendo instruções simbólicas (<em>A-instructions</em> e <em>C-instructions</em>), comentários iniciados por <code>//</code>, espaços em branco e declarações de rótulos <code>(xxx)</code>.
+	  </p>
+	  <p>
+	    O <strong><em>assembler</em></strong> é o programa que lê esse código-fonte simbólico e o transforma em um arquivo binário executável (<code>.hack</code>), em que cada linha corresponde a uma instrução de 16 bits carregada na ROM a partir do endereço 0.
+	  </p>
+	  <p>
+	    Como explica Charles Petzold em <em>Code</em> ao descrever tradutores clássicos como o <code>ASM.COM</code>, um <em>assembler</em> é conceitualmente direto porque existe uma correspondência de um para um entre mnemônicos e instruções de máquina: ele separa cada linha em mnemônicos e argumentos — um processo chamado <strong><em>parsing</em></strong> — e consulta tabelas para emitir os bits equivalentes. No projeto <em>Nand to Tetris</em>, comentários, linhas em branco e declarações de rótulos não geram nenhuma linha de código binário. Assim, somente as <em>A-instructions</em> e <em>C-instructions</em> reais avançam a contagem de endereços na ROM.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O <em>assembler</em> encerra a construção da plataforma de hardware e inaugura a camada de software, traduzindo uma linguagem legível por humanos para a única língua que o silício entende: sequências exatas de 0s e 1s.</p>
+	  </blockquote>
+
+	  <h2 id="simbolos-e-symboltable">2. Símbolos e a Tabela de Símbolos (SymbolTable)</h2>
+	  <p>
+	    Se o trabalho do <em>assembler</em> fosse apenas trocar <code>D=M+1</code> por seus bits correspondentes, traduzi-lo seria trivial. O verdadeiro desafio surge porque programas em <em>assembly</em> utilizam <strong>símbolos</strong> no lugar de endereços numéricos fixos. Na linguagem Hack, esses símbolos dividem-se em três categorias distintas:
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Categoria</th>
+		  <th>Exemplos</th>
+		  <th>Onde Aponta</th>
+		  <th>Como é Definido</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><strong>Pré-definidos</strong></td>
+		  <td><code>R0</code>–<code>R15</code>, <code>SP</code>–<code>THAT</code>, <code>SCREEN</code>, <code>KBD</code></td>
+		  <td>Endereços fixos da RAM (0–15, 0–4, 16384, 24576).</td>
+		  <td>Já existem desde o início na tabela do <em>assembler</em>.</td>
+		</tr>
+		<tr>
+		  <td><strong>Rótulos</strong></td>
+		  <td><code>(LOOP)</code>, <code>(STOP)</code>, <code>(END)</code></td>
+		  <td>Endereço da próxima instrução na ROM.</td>
+		  <td>Pseudo-instrução <code>(xxx)</code> no próprio código <code>.asm</code>.</td>
+		</tr>
+		<tr>
+		  <td><strong>Variáveis</strong></td>
+		  <td><code>@i</code>, <code>@sum</code>, <code>@cont</code></td>
+		  <td>Endereços livres da RAM a partir da posição 16.</td>
+		  <td>Qualquer <code>@xxx</code> simbólico não encontrado como rótulo ou pré-definido.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <p>
+	    Para gerenciar todas essas associações, o <em>assembler</em> utiliza uma estrutura de dados fundamental na ciência da computação: a <strong>Tabela de Símbolos (<code>SymbolTable</code>)</strong>. Na prática, ela funciona como um dicionário, mapa ou tabela <em>hash</em> que armazena pares <code>(símbolo, endereço)</code> por meio de quatro operações essenciais:
+	  </p>
+	  <ol>
+	    <li><strong>Inicializador:</strong> Cria uma nova tabela vazia.</li>
+	    <li><strong><code>addEntry(symbol, address)</code>:</strong> Adiciona o par à tabela.</li>
+	    <li><strong><code>contains(symbol)</code>:</strong> Verifica se um determinado símbolo já está registrado.</li>
+	    <li><strong><code>getAddress(symbol)</code>:</strong> Devolve o endereço numérico associado ao símbolo.</li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A <code>SymbolTable</code> atua como a memória do próprio <em>assembler</em>, garantindo que qualquer nome usado pelo programador — seja uma variável na RAM ou um rótulo de salto na ROM — seja convertido no endereço numérico exato.</p>
+	  </blockquote>
+
+	  <h2 id="algoritmo-duas-passagens">3. O Algoritmo em Duas Passagens (Two-Pass Assembler)</h2>
+	  <p>
+	    Existe um detalhe sutil que impede a tradução de um arquivo <code>.asm</code> em uma única leitura do início ao fim: um programa frequentemente usa um salto para um rótulo <em>antes</em> de esse rótulo aparecer no código (uma referência futura, como escrever <code>@STOP</code> e <code>D;JEQ</code> na linha 4 quando <code>(STOP)</code> só é declarado na linha 18).
+	  </p>
+	  <p>
+	    Para resolver esse problema com elegância, <em>Nand to Tetris</em> adota um <strong><em>assembler</em> em duas passagens (<em>two-pass assembler</em>)</strong>, que lê o arquivo de entrada duas vezes seguindo três etapas bem definidas:
+	  </p>
+	  <ol>
+	    <li><strong>Inicialização:</strong> O <em>assembler</em> cria a <code>SymbolTable</code> e a preenche imediatamente com todos os símbolos pré-definidos (<code>R0</code> a <code>R15</code>, <code>SP</code>, <code>LCL</code>, <code>ARG</code>, <code>THIS</code>, <code>THAT</code>, <code>SCREEN</code> e <code>KBD</code>).</li>
+	    <li><strong>Primeira Passagem (<em>First Pass</em> — Mapeando Rótulos):</strong> O <em>assembler</em> percorre o arquivo inteiro mantendo um contador de endereço da ROM, que começa em 0. A cada <em>A-instruction</em> ou <em>C-instruction</em> encontrada, esse contador aumenta em 1. Comentários e declarações <code>(xxx)</code> não incrementam o contador. Sempre que encontra uma declaração de rótulo <code>(xxx)</code>, o <em>assembler</em> registra <code>(xxx, romAddress)</code> na <code>SymbolTable</code> — apontando exatamente para o endereço da próxima instrução na ROM. Nenhum código binário é gerado nessa fase.</li>
+	    <li><strong>Segunda Passagem (<em>Second Pass</em> — Variáveis e Geração de Código):</strong> O <em>assembler</em> reinicia a leitura do arquivo desde o topo. Agora, todos os rótulos já são conhecidos. A cada <em>A-instruction</em> simbólica <code>@xxx</code> (em que <code>xxx</code> não é um número decimal), ele consulta a <code>SymbolTable</code>: se <code>xxx</code> estiver lá, substitui pelo endereço encontrado; se não estiver, trata <code>xxx</code> como uma <strong>nova variável</strong>, aloca o próximo endereço livre da RAM (começando em 16 e incrementando de 1 em 1) e registra na tabela antes de traduzir a instrução. Por fim, converte todas as <em>A-</em> e <em>C-instructions</em> em linhas de 16 bits no arquivo <code>.hack</code>.</li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Separar a tradução em duas passagens resolve com simplicidade as referências futuras: a primeira passagem descobre onde está cada rótulo na ROM, enquanto a segunda aloca variáveis na RAM e emite os bits finais.</p>
+	  </blockquote>
+
+	  <h2 id="arquitetura-modular-hackassembler">4. Arquitetura Modular do HackAssembler</h2>
+	  <p>
+	    Qualquer que seja a linguagem escolhida para programar o <em>assembler</em> (Python, Java, C, JavaScript ou até uma versão em papel para quem ainda não programa), <em>Nand to Tetris</em> propõe dividir o programa <code>HackAssembler</code> (chamado via linha de comando como <code>HackAssembler Prog.asm</code> para gerar <code>Prog.hack</code>) em três módulos cooperantes:
+	  </p>
+	  <ul>
+	    <li><strong><code>Parser</code> (Analisador):</strong> Lê o arquivo <code>.asm</code> comando por comando, descarta comentários e espaços em branco, identifica se a linha atual é uma <em>A-instruction</em>, <em>C-instruction</em> ou rótulo, e separa os campos relevantes (<code>xxx</code>, <code>dest</code>, <code>comp</code> e <code>jump</code>).</li>
+	    <li><strong><code>Code</code> (Codificador):</strong> Recebe os mnemônicos simbólicos isolados pelo <code>Parser</code> e devolve as sequências de caracteres <code>'0'</code> e <code>'1'</code> correspondentes segundo a especificação da linguagem Hack (por exemplo, <code>dest("DM")</code> retorna <code>"011"</code> e <code>jump("JNE")</code> retorna <code>"101"</code>).</li>
+	    <li><strong><code>SymbolTable</code> (Tabela de Símbolos):</strong> Mantém o mapa usado nas duas passagens.</li>
+	  </ul>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code># Execução do tradutor via linha de comando para gerar o binário .hack
+HackAssembler Prog.asm</code></pre>
+	  </div>
+
+	  <p>
+	    Para facilitar o desenvolvimento e os testes, o projeto recomenda construir o <em>assembler</em> em <strong>duas etapas incrementais</strong>: primeiro implementar um <em>assembler</em> básico que traduz apenas programas sem símbolos (somente <code>@constante</code> e <em>C-instructions</em>); depois, integrar a <code>SymbolTable</code> e a lógica de duas passagens para suportar rótulos e variáveis. Como o Projeto 6 assume que o arquivo <code>.asm</code> de entrada não possui erros de sintaxe, basta comparar o arquivo <code>.hack</code> gerado pelo seu programa com o arquivo produzido pelo <em>assembler</em> oficial da suíte <code>nand2tetris/tools</code>.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Dividir o tradutor em <code>Parser</code>, <code>Code</code> e <code>SymbolTable</code> isola a leitura de texto, a tabela de bits da CPU e o gerenciamento de memória simbólica — um padrão arquitetural que reaparece em compiladores reais.</p>
+	  </blockquote>
+
+	  <h2 id="torre-de-abstracao">5. Subindo a Torre de Abstração: VM, Compilador e Sistema Operacional</h2>
+	  <p>
+	    Com o <em>Assembler</em> pronto, completamos a Parte I de <em>Nand to Tetris</em> — temos um computador completo capaz de rodar programas simbólicos traduzidos para binário. A partir desse ponto, como mostram a <strong>Parte II</strong> do livro e o roteiro de <em>Fundamentos de Computação</em>, subimos a <strong>torre de abstração de software</strong> para que programadores escrevam em linguagens modernas sem pensar em registradores A e D.
+	  </p>
+	  <p>
+	    A tabela a seguir resume as camadas superiores que se apoiam diretamente sobre o <em>Assembler</em> e o hardware Hack:
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Camada de Software</th>
+		  <th>Papel Principal</th>
+		  <th>Como Funciona na Arquitetura</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><strong>Máquina Virtual (<code>VMTranslator</code>)</strong></td>
+		  <td>Cria uma máquina intermediária baseada em pilha, independente do hardware final.</td>
+		  <td>Traduz comandos <code>.vm</code> (pilha, segmentos virtuais como <code>local</code> e <code>argument</code>, chamadas de função e recursão) para código <em>assembly</em> <code>.asm</code>.</td>
+		</tr>
+		<tr>
+		  <td><strong>Compilador (<code>JackCompiler</code>)</strong></td>
+		  <td>Traduz uma linguagem orientada a objetos legível por humanos (Jack) para código VM.</td>
+		  <td>Divide-se em análise léxica (<code>JackTokenizer</code>), análise sintática (<em>parsing</em> via <code>CompilationEngine</code>), tabela de símbolos e geração de código (<code>VMWriter</code>).</td>
+		</tr>
+		<tr>
+		  <td><strong>Sistema Operacional (<code>Jack OS</code>)</strong></td>
+		  <td>Fecha a lacuna entre linguagens de alto nível e o hardware enxuto, oferecendo serviços prontos.</td>
+		  <td>Composto por 8 classes (<code>Math</code>, <code>String</code>, <code>Array</code>, <code>Memory</code>, <code>Screen</code>, <code>Output</code>, <code>Keyboard</code>, <code>Sys</code>) para matemática, alocação de RAM, fontes, gráficos e E/S.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <p>
+	    Em <em>Nand to Tetris</em>, essa divisão de responsabilidades ilustra um princípio essencial da engenharia de sistemas: decisões entre hardware e software envolvem um equilíbrio entre custo e desempenho. Como a ALU Hack que construímos no Módulo 2 não possui multiplicação nem divisão em silício, o <strong>Sistema Operacional</strong> implementa algoritmos eficientes bit a bit na classe <code>Math</code> (<code>Math.multiply</code>, <code>Math.divide</code>, raiz quadrada), gerencia a memória dinâmica na RAM (com lista de blocos livres <em>freeList</em>, desfragmentação e acesso direto via <code>Memory.peek</code> e <code>Memory.poke</code>), desenha caracteres por <em>bitmap</em> na tela e gerencia a leitura de linhas no teclado (<code>readLine</code>).
+	  </p>
+	  <p>
+	    Tudo isso só funciona porque cada camada confia na abstração da camada abaixo: o programa em linguagem de alto nível chama o SO e gera código compilado para a Máquina Virtual, que é traduzido para <em>Assembly</em>, convertido em binário pelo <em>Assembler</em> e, finalmente, executado pulso a pulso pela CPU de portas Nand.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Da porta lógica <code>Nand</code> ao Sistema Operacional, um computador funciona como uma cascata de abstrações: cada nível esconde a complexidade do nível inferior e entrega blocos mais expressivos para o nível seguinte.</p>
+	  </blockquote>
+
+	  <h2 id="autoavaliacao-final">6. Autoavaliação Final do Módulo 6</h2>
+	  <p>
+	    Antes de colocar a mão na massa implementando seu próprio <em>Assembler</em> ou avançar para a camada de Máquina Virtual e Compiladores, teste seu entendimento respondendo às quatro perguntas abaixo e confira o gabarito:
+	  </p>
+	  <ol>
+	    <li><strong>Por que o <em>assembler</em> Hack precisa ler o arquivo <code>.asm</code> duas vezes (<em>two-pass assembler</em>) em vez de traduzir tudo em uma única leitura?</strong></li>
+	    <li><strong>Durante a primeira passagem, quais linhas do arquivo <code>.asm</code> incrementam o contador de endereços da ROM e quais não incrementam?</strong></li>
+	    <li><strong>Quando o <em>assembler</em> encontra <code>@contador</code> na segunda passagem e não o acha na <code>SymbolTable</code>, o que ele faz?</strong></li>
+	    <li><strong>Qual é a responsabilidade de cada um dos três módulos do <code>HackAssembler</code> (<code>Parser</code>, <code>Code</code> e <code>SymbolTable</code>) e como essa estrutura se conecta às camadas superiores de software?</strong></li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção — Gabarito resumido:</strong> (1) Porque um programa pode fazer salto para um rótulo <code>(DESTINO)</code> antes de a declaração desse rótulo aparecer no arquivo; a primeira passagem mapeia todos os rótulos na ROM para que a segunda possa traduzi-los com segurança. (2) Apenas <em>A-instructions</em> e <em>C-instructions</em> incrementam o contador da ROM; comentários (<code>//</code>), linhas em branco e declarações de rótulo <code>(xxx)</code> não geram código binário e não avançam o contador. (3) Ele identifica <code>contador</code> como uma nova variável, associa o símbolo ao próximo endereço disponível na RAM (a partir de 16), grava esse par na <code>SymbolTable</code> e usa esse endereço na tradução binária. (4) O <code>Parser</code> lê e divide cada instrução em campos; o <code>Code</code> traduz mnemônicos (<code>dest</code>, <code>comp</code>, <code>jump</code>) em bits; e a <code>SymbolTable</code> resolve símbolos para endereços numéricos — formando a base que recebe código <em>assembly</em> gerado por tradutores de Máquina Virtual e Compiladores.</p>
+	  </blockquote>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 06</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="arquitetura-computadores" data-module-id="modulo-06"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-05.html" class="btn btn-outline">← Anterior: Módulo 05</a>
+	  <a href="../../index.html" class="btn btn-primary">Concluir Curso ✓</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-06",
+      "questions": [
+	{
+	  "question": "Qual é o objetivo principal do programa Assembler na hierarquia de computação?",
+	  "options": [
+	    "Traduzir código simbólico assembly (.asm) para código de máquina binário (.hack) executável pelo hardware",
+	    "Simular fisicamente portas Nand e DFFs em um circuito elétrico",
+	    "Alocar memória dinâmica em tempo de execução usando freeList",
+	    "Traduzir código orientado a objetos Jack diretamente para código de máquina"
+	  ],
+	  "answer": 0,
+	  "explanation": "O Assembler faz a ponte entre software e hardware, traduzindo instruções simbólicas .asm para linhas binárias de 16 bits (.hack)."
+	},
+	{
+	  "question": "Por que o HackAssembler precisa realizar duas passagens (two-pass assembler) pelo arquivo .asm?",
+	  "options": [
+	    "Porque a primeira passagem executa o programa e a segunda imprime o resultado na tela",
+	    "Porque um programa pode fazer salto para um rótulo antes de sua declaração aparecer no arquivo (referência futura)",
+	    "Porque cada instrução de 16 bits é gravada em duas linhas separadas de 8 bits",
+	    "Porque a ROM32K exige que todas as instruções sejam ordenadas alfabeticamente"
+	  ],
+	  "answer": 1,
+	  "explanation": "Na primeira passagem o assembler mapeia todos os rótulos (XXX) na ROM; na segunda, já conhece todos os endereços de salto e aloca variáveis na RAM."
+	},
+	{
+	  "question": "Durante a primeira passagem do assembler, quais elementos do arquivo .asm incrementam o contador de endereços da ROM?",
+	  "options": [
+	    "Apenas declarações de rótulos (XXX) e comentários //",
+	    "Todas as linhas do arquivo, incluindo linhas em branco",
+	    "Apenas as A-instructions e C-instructions reais",
+	    "Apenas as instruções que contêm símbolos pré-definidos"
+	  ],
+	  "answer": 2,
+	  "explanation": "Comentários, espaços em branco e rótulos (XXX) não geram código binário; somente A-instructions e C-instructions ocupam endereços na ROM."
+	},
+	{
+	  "question": "O que acontece na segunda passagem quando o assembler encontra @indice e não localiza 'indice' na SymbolTable?",
+	  "options": [
+	    "O assembler interrompe a tradução com erro de símbolo indefinido",
+	    "O assembler atribui o endereço 0 da ROM ao símbolo",
+	    "O assembler ignora a instrução e passa para a próxima linha",
+	    "O assembler registra 'indice' como uma nova variável no próximo endereço livre da RAM (a partir de 16)"
+	  ],
+	  "answer": 3,
+	  "explanation": "Qualquer símbolo em @xxx que não seja pré-definido nem um rótulo mapeado na primeira passagem é tratado como variável na RAM a partir do endereço 16."
+	},
+	{
+	  "question": "Quais símbolos já devem estar presentes na SymbolTable antes mesmo do início da primeira passagem?",
+	  "options": [
+	    "R0 a R15, SP, LCL, ARG, THIS, THAT, SCREEN e KBD",
+	    "Apenas (LOOP) e (END)",
+	    "Todas as variáveis em minúsculas do programa",
+	    "Os mnemônicos D=M+1 e 0;JMP"
+	  ],
+	  "answer": 0,
+	  "explanation": "Na etapa de inicialização, a SymbolTable é preenchida com todos os símbolos pré-definidos da arquitetura Hack."
+	},
+	{
+	  "question": "Qual é a responsabilidade do módulo Parser no HackAssembler?",
+	  "options": [
+	    "Converter mnemônicos como 'JNE' em strings binárias como '101'",
+	    "Ler o arquivo .asm, remover comentários/espaços, identificar o tipo de instrução e separar seus campos",
+	    "Armazenar os pares (símbolo, endereço) em uma tabela hash",
+	    "Executar o arquivo .hack gerado e desenhar pixels na tela"
+	  ],
+	  "answer": 1,
+	  "explanation": "O Parser realiza a análise sintática linha a linha, limpando comentários e expondo os campos xxx, dest, comp e jump."
+	},
+	{
+	  "question": "Qual é a função do módulo Code no HackAssembler?",
+	  "options": [
+	    "Contar quantos rótulos existem no arquivo de entrada",
+	    "Gerenciar a alocação de endereços da RAM a partir da posição 16",
+	    "Traduzir os mnemônicos simbólicos (dest, comp, jump) em suas respectivas sequências binárias",
+	    "Ler comandos da Máquina Virtual (.vm) e gerar código assembly"
+	  ],
+	  "answer": 2,
+	  "explanation": "O módulo Code encapsula as tabelas de especificação da linguagem Hack, devolvendo os bits correspondentes a cada campo simbólico."
+	},
+	{
+	  "question": "Qual estratégia incremental de desenvolvimento é recomendada para construir o Projeto 6?",
+	  "options": [
+	    "Implementar primeiro o compilador Jack e depois o assembler",
+	    "Gerar código binário aleatório e testar na ALU",
+	    "Implementar todas as camadas do Sistema Operacional antes do Parser",
+	    "Construir primeiro um assembler para programas sem símbolos e depois integrar a SymbolTable em duas passagens"
+	  ],
+	  "answer": 3,
+	  "explanation": "Começar traduzindo programas sem símbolos valida Parser e Code isoladamente antes de adicionar o tratamento de rótulos e variáveis."
+	},
+	{
+	  "question": "Na torre de abstração de software de Nand to Tetris, qual camada fica imediatamente acima do Assembler?",
+	  "options": [
+	    "A Máquina Virtual (VMTranslator), que traduz código intermediário baseado em pilha para assembly",
+	    "As portas lógicas elementares Nand e Not",
+	    "O chip físico ROM32K",
+	    "A memória RAM16K"
+	  ],
+	  "answer": 0,
+	  "explanation": "Acima do Assembler está a Máquina Virtual (VMTranslator), que gera arquivos .asm a partir de código .vm independente de plataforma."
+	},
+	{
+	  "question": "Por que operações como multiplicação e divisão são implementadas na classe Math do Jack OS em vez de existirem diretamente na ALU Hack?",
+	  "options": [
+	    "Porque multiplicação não pode ser calculada com números binários",
+	    "Por uma decisão de equilíbrio entre custo de hardware e desempenho, mantendo a ALU simples e resolvendo operações complexas via software",
+	    "Porque a linguagem Jack não suporta números inteiros",
+	    "Porque o Assembler proíbe instruções com mais de 4 bits"
+	  ],
+	  "answer": 1,
+	  "explanation": "Projetar sistemas envolve equilibrar hardware e software: manter a ALU enxuta simplifica o silício enquanto o SO fornece algoritmos eficientes em software."
+	}
+      ]
+    };
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

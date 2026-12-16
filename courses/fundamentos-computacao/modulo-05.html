@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 5: Arquitetura de Computadores e Construção da CPU Hack — Nand to Tetris e Code</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Arquitetura de Computadores</span>
+      </a>
+    </div>
+    <div class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Portas Lógicas e Álgebra Booleana</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Aritmética Binária e ALU</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Lógica Sequencial, Clock e Memória</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Linguagem de Máquina e Assembly Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="active">
+	    <span>05. Arquitetura e Construção da CPU Hack</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Construção do Assembler</span>
+	    <span class="status-dot" data-progress-key="arquitetura-computadores:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Nesta Página</div>
+      <ul class="toc-list">
+	<li><a href="#programa-armazenado-von-neumann">Programa Armazenado e Arquitetura de von Neumann</a></li>
+	<li><a href="#visao-geral-plataforma-hack">Visão Geral da Plataforma Hack</a></li>
+	<li><a href="#cpu-hack-por-dentro">A CPU Hack por Dentro: Decodificação e Saltos</a></li>
+	<li><a href="#chip-memory">O Chip Memory: Unificando RAM, Tela e Teclado</a></li>
+	<li><a href="#chip-computer">O Chip Computer: Fechando o Ciclo Completo</a></li>
+	<li><a href="#implementacao-hdl">Implementação em HDL, Testes e Autoavaliação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-04.html" class="btn btn-outline">← Anterior: Módulo 04</a>
+	  <a href="modulo-06.html" class="btn btn-primary">Próximo: Módulo 06 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 05</h2>
+	    <span class="video-tag">NotebookLM Overview</span>
+	  </div>
+	  <p class="video-description">
+	    Visão geral sobre a arquitetura de von Neumann, ciclo fetch-execute, organização interna da CPU Hack, unificação do espaço de memória (Memory) e integração final do chip Computer.
+	  </p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-05.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	  <p class="video-note">
+	    Para reproduzir o vídeo localmente sem depender de <code>builder.py</code>, salve o arquivo de resumo em <code>videos/modulo-05.mp4</code> na mesma pasta deste módulo.
+	  </p>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-5-arquitetura-e-cpu-hack">Módulo 5: Arquitetura de Computadores e Construção da CPU Hack</h1>
+	  <p>
+	    Nos quatro módulos anteriores, construímos todas as peças fundamentais de um computador — das portas lógicas (Módulo 1) à ALU (Módulo 2) e à memória RAM (Módulo 3) — e aprendemos a escrever programas na linguagem de máquina Hack (Módulo 4). Chegamos agora ao clímax da construção de hardware: <strong>conectar essas peças em um computador completo e funcional</strong>.
+	  </p>
+	  <p>
+	    Neste módulo, você entenderá como a ideia do <strong>programa armazenado</strong> e a <strong>arquitetura de von Neumann</strong> dão versatilidade universal a um circuito fixo, como a <strong>CPU Hack</strong> decodifica e executa instruções em ciclos de busca e execução (<em>fetch-execute</em>), e como a memória de dados unifica RAM, tela e teclado em um único endereço contínuo.
+	  </p>
+
+	  <h2 id="programa-armazenado-von-neumann">1. O Programa Armazenado e a Arquitetura de von Neumann</h2>
+	  <p>
+	    O que torna um computador digital diferente de qualquer outra máquina construída pela humanidade? Enquanto uma torradeira ou uma calculadora simples executam apenas a função para a qual seus fios foram soldados, um computador possui um <strong>hardware finito e fixo</strong> capaz de realizar um <strong>número infinito de tarefas</strong> — de editar textos a simular voos espaciais.
+	  </p>
+	  <p>
+	    Essa versatilidade nasceu nos anos 1930 com o conceito de <strong>programa armazenado</strong> (<em>stored program concept</em>): em vez de reconstruir circuitos para cada problema novo, guardamos as próprias instruções do programa na memória, codificadas em bits exatamente como os dados. Na década seguinte, esse princípio deu origem a dois modelos históricos: a <strong>Máquina de Turing</strong> (1936), usada na ciência da computação teórica, e a <strong>Máquina de von Neumann</strong> (1945), o modelo prático que orienta quase todos os computadores atuais.
+	  </p>
+	  <p>
+	    Na arquitetura de von Neumann, uma <strong>Unidade Central de Processamento (CPU)</strong> — composta por <strong>registradores</strong> de alta velocidade e pela <strong>ALU</strong> — comunica-se com uma <strong>memória</strong> (que guarda instruções e dados), recebe informações de dispositivos de <strong>entrada</strong> e envia resultados para dispositivos de <strong>saída</strong>.
+	  </p>
+
+	  <h3 id="ciclo-fetch-execute">O Ciclo Fetch-Execute</h3>
+	  <p>
+	    Para dar vida ao programa armazenado, a CPU repete incansavelmente um processo conhecido como <strong>ciclo de busca e execução (<em>fetch-execute cycle</em>)</strong>:
+	  </p>
+	  <ol>
+	    <li><strong>Busca (<em>Fetch</em>):</strong> A CPU envia o endereço guardado no Contador de Programa (<code>PC</code>) para a memória de instruções e lê a instrução binária correspondente.</li>
+	    <li><strong>Decodificação (<em>Decode</em>):</strong> A instrução é interpretada como um pacote de microcódigos — sequências de bits que sinalizam a cada peça da CPU o que ela deve fazer.</li>
+	    <li><strong>Execução (<em>Execute</em>):</strong> A ALU realiza o cálculo solicitado, os registradores ou a memória armazenam o resultado e, como efeito colateral, o <code>PC</code> determina qual instrução será buscada no próximo ciclo.</li>
+	  </ol>
+	  <p>
+	    Em <em>Code</em>, Charles Petzold ilustra esse mesmo mecanismo em nível de hardware real: um barramento de endereços de 16 bits, um barramento de dados de 8 bits, travas de instrução (<em>Instruction Latches</em>) que guardam o código de operação buscado da memória, e um Program Counter que começa em <code>0000h</code> e avança sequencialmente até encontrar uma instrução de parada (<code>HLT</code>).
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O conceito de programa armazenado permite que o mesmo hardware execute qualquer algoritmo simplesmente trocando os bits carregados na memória, comandados pelo ciclo contínuo de busca, decodificação e execução.</p>
+	  </blockquote>
+
+	  <h2 id="visao-geral-plataforma-hack">2. Visão Geral da Plataforma Hack</h2>
+	  <p>
+	    A plataforma <strong>Hack</strong> (<em>The Elements of Computing Systems</em> / <em>Nand to Tetris</em>) é uma máquina de <strong>von Neumann de 16 bits</strong> projetada para executar programas escritos na linguagem de máquina do Módulo 4. Para manter o projeto didático e limpo, ela separa fisicamente a memória de instruções da memória de dados em quatro grandes blocos conectados entre si:
+	  </p>
+	  <ul>
+	    <li><strong><code>ROM32K</code> (Memória de Instruções):</strong> Dispositivo somente de leitura (<em>Read-Only Memory</em>) pré-carregado com o programa binário <code>.hack</code> que será executado.</li>
+	    <li><strong><code>CPU</code> (Unidade Central de Processamento):</strong> Contém a ALU (Módulo 2) e apenas três registradores internos — <strong><code>D</code></strong> (dados), <strong><code>A</code></strong> (endereço e dados) e <strong><code>PC</code></strong> (contador de programa, Módulo 3). Enquanto processadores comerciais usam dezenas de registradores, o Hack resolve tudo com esses três.</li>
+	    <li><strong><code>Memory</code> (Memória de Dados):</strong> Reúne a <code>RAM16K</code> de uso geral e os mapas de memória dos periféricos em um único espaço de endereçamento de 16 bits.</li>
+	    <li><strong>Periféricos (<code>Screen</code> e <code>Keyboard</code>):</strong> Dispositivos de entrada e saída conectados por <strong>E/S mapeada em memória (<em>Memory-Mapped I/O</em>)</strong>. Como destaca o livro, essa abstração faz com que dispositivos físicos completamente diferentes pareçam células comuns de memória para a CPU (em sistemas operacionais completos, <em>installers</em> alocam o mapa de memória e <em>device drivers</em> traduzem esses bits para o hardware físico).</li>
+	  </ul>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> A plataforma Hack materializa o modelo de von Neumann com o mínimo de complexidade possível: uma ROM para o programa, uma CPU enxuta de três registradores e uma Memory unificada para dados, tela e teclado.</p>
+	  </blockquote>
+
+	  <h2 id="cpu-hack-por-dentro">3. A CPU Hack por Dentro: Decodificação, Cálculos e Saltos</h2>
+	  <p>
+	    A <strong>CPU Hack</strong> recebe três sinais de entrada e produz quatro sinais de saída que conectam o processamento às memórias de instruções e de dados. A tabela abaixo resume a interface externa do chip <code>CPU</code>:
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Pino</th>
+		  <th>Direção</th>
+		  <th>Largura</th>
+		  <th>Função e Comportamento Temporal</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><code>instruction</code></td>
+		  <td>Entrada</td>
+		  <td>16 bits</td>
+		  <td>Instrução atual vinda da memória de instruções (<code>ROM32K</code>).</td>
+		</tr>
+		<tr>
+		  <td><code>inM</code></td>
+		  <td>Entrada</td>
+		  <td>16 bits</td>
+		  <td>Valor da célula de dados <code>M</code> atualmente selecionada (<code>RAM[A]</code>).</td>
+		</tr>
+		<tr>
+		  <td><code>reset</code></td>
+		  <td>Entrada</td>
+		  <td>1 bit</td>
+		  <td>Se 1, reinicia o programa (<code>pc = 0</code>); se 0, continua a execução.</td>
+		</tr>
+		<tr>
+		  <td><code>outM</code></td>
+		  <td>Saída</td>
+		  <td>16 bits</td>
+		  <td>Resultado da ALU para gravar em <code>RAM[addressM]</code> (lógica combinacional).</td>
+		</tr>
+		<tr>
+		  <td><code>writeM</code></td>
+		  <td>Saída</td>
+		  <td>1 bit</td>
+		  <td>Vale 1 quando a instrução grava em <code>M</code> (lógica combinacional).</td>
+		</tr>
+		<tr>
+		  <td><code>addressM</code></td>
+		  <td>Saída</td>
+		  <td>15 bits</td>
+		  <td>Endereço da RAM selecionado por <code>A</code> (sincronizado pelo <em>clock</em>).</td>
+		</tr>
+		<tr>
+		  <td><code>pc</code></td>
+		  <td>Saída</td>
+		  <td>15 bits</td>
+		  <td>Endereço da próxima instrução na ROM (sincronizado pelo <em>clock</em>).</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <p>
+	    Observe um detalhe sutil de temporização: <code>outM</code> e <code>writeM</code> dependem de lógica combinacional e mudam instantaneamente durante a execução da instrução, enquanto <code>addressM</code> e <code>pc</code> são saídas sincronizadas pelo <em>clock</em> (<em>clocked</em>), consolidando seus novos valores apenas no ciclo seguinte.
+	  </p>
+
+	  <h3 id="fios-internos-cpu">Como os Fios Internos Executam uma Instrução</h3>
+	  <p>
+	    Internamente, a CPU Hack conecta apenas a <code>ALU</code>, o <code>ARegister</code>, o <code>DRegister</code>, o <code>PC</code>, <strong>dois <code>Mux16</code></strong> e algumas portas lógicas elementares:
+	  </p>
+	  <ol>
+	    <li><strong>Decodificação e Escolha de <code>A</code>:</strong> O bit mais à esquerda de <code>instruction</code> define o tipo de operação. Se for <strong>0 (<em>A-instruction</em>)</strong>, o primeiro <code>Mux16</code> envia os próprios 16 bits da instrução para serem gravados no <code>ARegister</code>. Se for <strong>1 (<em>C-instruction</em>)</strong>, a instrução é lida como o pacote de controle <code>1xxaccccccdddjjj</code> (os dois bits <code>xx</code> são ignorados) e o <code>Mux16</code> permite que a saída da ALU alimente o <code>ARegister</code> caso o destino inclua <code>A</code>.</li>
+	    <li><strong>Entrada da ALU e Cálculo (<code>a</code> e <code>cccccc</code>):</strong> A primeira entrada da ALU vem sempre do <code>DRegister</code>. A segunda entrada passa pelo segundo <code>Mux16</code>, comandado pelo bit <code>a</code>: se <code>a == 0</code>, entra o valor de <code>ARegister</code>; se <code>a == 1</code>, entra <code>inM</code>. Os seis bits <code>cccccc</code> comandam diretamente a ALU.</li>
+	    <li><strong>Gravação do Resultado (<code>ddd</code>):</strong> Os três bits de destino ativam os pinos <code>load</code> do <code>ARegister</code>, do <code>DRegister</code> e/ou a saída <code>writeM</code> (que envia <code>outM</code> para a memória de dados).</li>
+	    <li><strong>Lógica de Salto no <code>PC</code> (<code>jjj</code>, <code>zr</code> e <code>ng</code>):</strong> A saída de <code>ARegister</code> fica ligada à entrada <code>in</code> do <code>PC</code>. Se <code>reset == 1</code>, o <code>PC</code> zera. Caso contrário, portas lógicas combinam os três bits <code>jjj</code> da <em>C-instruction</em> com os dois bits de status da ALU (<code>zr</code> para zero e <code>ng</code> para negativo): se a condição de salto for satisfeita, o pino <code>load</code> do <code>PC</code> é ativado para saltar ao endereço em <code>A</code>; caso contrário, o <code>PC</code> incrementa (<code>PC++</code>) para buscar a próxima instrução.</li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Construir a CPU Hack não exige inventar novos circuitos complexos — trata-se de rotear os bits de controle da instrução para os multiplexadores, registradores, ALU e PC já construídos.</p>
+	  </blockquote>
+
+	  <h2 id="chip-memory">4. O Chip Memory: Unificando RAM, Tela e Teclado</h2>
+	  <p>
+	    Para o programador em linguagem de máquina, a memória de dados parece um único bloco contínuo que vai do endereço 0 até 24.576 (<code>6000</code> em hexadecimal, sendo que 16.384 equivale a <code>4000</code>). Na prática, o chip <strong><code>Memory</code></strong> empacota três dispositivos distintos sob uma mesma interface (<code>in16</code>, <code>load</code>, <code>address15</code>, <code>out16</code>):
+	  </p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Faixa de Endereços (Decimal)</th>
+		  <th>Dispositivo Interno</th>
+		  <th>Função</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><code>0</code> a <code>16.383</code></td>
+		  <td><code>RAM16K</code> (16K)</td>
+		  <td>Memória de uso geral para variáveis e dados do programa.</td>
+		</tr>
+		<tr>
+		  <td><code>16.384</code> a <code>24.575</code></td>
+		  <td><code>Screen</code> (8K)</td>
+		  <td>Mapa de vídeo (256 linhas × 512 pixels preto e branco).</td>
+		</tr>
+		<tr>
+		  <td><code>24.576</code></td>
+		  <td><code>Keyboard</code> (1 palavra)</td>
+		  <td>Emite o código da tecla pressionada no momento (ou 0).</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <p>
+	    Qualquer acesso a um endereço acima de 24.576 é inválido. Para criar essa ilusão de continuidade, o chip <code>Memory</code> usa os bits mais significativos de <code>address15</code> para rotear o sinal <code>load</code> apenas ao dispositivo correspondente (por exemplo, o endereço 16.384 da <code>Memory</code> deve acessar o endereço 0 interno do chip <code>Screen</code>) e usa multiplexadores para devolver a saída <code>out16</code> correta à CPU.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O chip <code>Memory</code> esconde a fronteira física entre memória principal e periféricos, permitindo que a CPU leia o teclado e desenhe na tela usando exatamente o mesmo barramento de dados e endereços.</p>
+	  </blockquote>
+
+	  <h2 id="chip-computer">5. O Chip Computer: Fechando o Ciclo Completo</h2>
+	  <p>
+	    No topo da hierarquia de hardware está o chip <strong><code>Computer</code></strong>, um computador completo em um único módulo com apenas uma entrada externa visível ao usuário: <strong><code>reset</code></strong> (além da conexão implícita com tela e teclado).
+	  </p>
+	  <p>
+	    Sua implementação reúne apenas três peças — <strong><code>ROM32K</code></strong>, <strong><code>CPU</code></strong> e <strong><code>Memory</code></strong> — conectadas em dois grandes laços de comunicação:
+	  </p>
+	  <ol>
+	    <li><strong>Laço de Instruções (<code>ROM32K</code> ↔ <code>CPU</code>):</strong> A saída <code>pc</code> da <code>CPU</code> alimenta o pino <code>address</code> da <code>ROM32K</code>, que imediatamente devolve a instrução correspondente na entrada <code>instruction</code> da <code>CPU</code>.</li>
+	    <li><strong>Laço de Dados (<code>CPU</code> ↔ <code>Memory</code>):</strong> As saídas <code>outM</code>, <code>writeM</code> e <code>addressM</code> da <code>CPU</code> alimentam <code>in</code>, <code>load</code> e <code>address</code> da <code>Memory</code>, enquanto a saída <code>out</code> da <code>Memory</code> retorna para a entrada <code>inM</code> da <code>CPU</code>.</li>
+	  </ol>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>hdl</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>// Integração top-level do chip Computer em HDL
+CHIP Computer {
+    IN reset;
+    PARTS:
+    ROM32K(address=pc, out=instruction);
+    CPU(inM=inM, instruction=instruction, reset=reset,
+	outM=outM, writeM=writeM, addressM=addressM, pc=pc);
+    Memory(in=outM, load=writeM, address=addressM, out=inM);
+}</code></pre>
+	  </div>
+
+	  <p>
+	    Para iniciar qualquer programa carregado na <code>ROM32K</code>, o usuário coloca <code>reset</code> em 1 (o que força <code>pc = 0</code>) e depois retorna <code>reset</code> para 0. A partir desse instante, o hardware executa o programa sozinho, instrução por instrução, interagindo com a tela e o teclado.
+	  </p>
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> O chip <code>Computer</code> completa a jornada de hardware iniciada na porta <code>Nand</code>: com apenas três blocos integrados, o ciclo <em>fetch-execute</em> fecha-se fisicamente e o silício passa a executar software real.</p>
+	  </blockquote>
+
+	  <h2 id="implementacao-hdl">6. Implementação em HDL, Programas de Teste e Autoavaliação</h2>
+	  <p>
+	    Ao montar o Projeto 5 no simulador de hardware, <em>Nand to Tetris</em> recomenda construir os chips na ordem <strong><code>Memory</code> → <code>CPU</code> → <code>Computer</code></strong>, seguindo duas orientações práticas:
+	  </p>
+	  <ul>
+	    <li><strong>Use chips <em>built-in</em>:</strong> Utilize as versões nativas (<em>built-in</em>) de <code>RAM16K</code>, <code>Screen</code>, <code>Keyboard</code>, <code>ROM32K</code>, <code>ALU</code> e dos registradores <strong><code>ARegister</code></strong>, <strong><code>DRegister</code></strong> e <strong><code>PC</code></strong> (além das portas do Módulo 1). Além de acelerar a simulação, esses registradores <em>built-in</em> ativam recursos visuais na interface gráfica do simulador que facilitam acompanhar os valores durante os testes.</li>
+	    <li><strong>Não crie chips auxiliares desnecessários:</strong> Toda a CPU pode ser implementada diretamente com os blocos da especificação e portas elementares simples.</li>
+	  </ul>
+	  <p>
+	    Para validar o chip <code>Computer</code> completo no simulador, o projeto fornece três programas de teste em linguagem de máquina já compilados:
+	  </p>
+	  <ol>
+	    <li><strong><code>Add.hack</code>:</strong> Soma as constantes 2 e 3 e grava o resultado em <code>RAM[0]</code>.</li>
+	    <li><strong><code>Max.hack</code>:</strong> Calcula o maior valor entre <code>RAM[0]</code> e <code>RAM[1]</code> e grava em <code>RAM[2]</code>.</li>
+	    <li><strong><code>Rect.hack</code>:</strong> Desenha no canto superior esquerdo da tela um retângulo com <code>RAM[0]</code> linhas de altura por 16 pixels de largura.</li>
+	  </ol>
+
+	  <h3 id="perguntas-rapidas">Perguntas Rápidas para Conferir seu Entendimento</h3>
+	  <p>
+	    Antes de encerrar a jornada de hardware e avançar para o Módulo 6 (Construção do <em>Assembler</em> — a ponte para a camada de software), teste seus conhecimentos com as quatro questões abaixo:
+	  </p>
+	  <ol>
+	    <li><strong>Qual é a ideia central do conceito de programa armazenado na arquitetura de von Neumann?</strong></li>
+	    <li><strong>Na CPU Hack, quais saídas são combinacionais e quais são sincronizadas pelo <em>clock</em> (<em>clocked</em>)?</strong></li>
+	    <li><strong>Que três informações a CPU Hack precisa combinar para decidir se deve ativar o pino <code>load</code> do <code>PC</code> e realizar um salto?</strong></li>
+	    <li><strong>Se a <code>CPU</code> solicitar à <code>Memory</code> a leitura do endereço <code>16.384</code>, qual dispositivo físico responderá e em qual posição interna dele?</strong></li>
+	  </ol>
+	  <blockquote>
+	    <p><strong>Resumo da seção — Gabarito resumido:</strong> (1) Guardar tanto os dados quanto as instruções do programa na memória em forma de bits, permitindo que um mesmo hardware fixo execute tarefas diferentes apenas trocando o conteúdo da memória. (2) <code>outM</code> e <code>writeM</code> são combinacionais (mudam instantaneamente durante o ciclo); <code>addressM</code> e <code>pc</code> são sincronizadas pelo <em>clock</em> (só consolidam o novo valor no próximo passo de tempo). (3) Os três bits de salto <code>jjj</code> da <em>C-instruction</em> atual e os dois bits de status da ALU (<code>zr</code> e <code>ng</code>). (4) O chip <code>Screen</code>, na sua posição interna de endereço 0 (o início do mapa de memória de vídeo).</p>
+	  </blockquote>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 05</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="arquitetura-computadores" data-module-id="modulo-05"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-04.html" class="btn btn-outline">← Anterior: Módulo 04</a>
+	  <a href="modulo-06.html" class="btn btn-primary">Próximo: Módulo 06 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-05",
+      "questions": [
+	{
+	  "question": "Qual é o princípio central do conceito de 'programa armazenado' na arquitetura de von Neumann?",
+	  "options": [
+	    "Armazenar tanto as instruções do programa quanto os dados na memória em forma de bits, permitindo que um mesmo hardware execute tarefas variadas",
+	    "Reconstruir os fios físicos da CPU sempre que um novo algoritmo precisa ser executado",
+	    "Manter todas as instruções gravadas permanentemente dentro da ALU",
+	    "Separar o computador em duas máquinas físicas sem comunicação entre memória e processador"
+	  ],
+	  "answer": 0,
+	  "explanation": "O programa armazenado permite que um hardware fixo realize inúmeras tarefas apenas trocando os bits das instruções e dados carregados na memória."
+	},
+	{
+	  "question": "Quais são as três etapas repetidas continuamente pela CPU durante a execução de um programa?",
+	  "options": [
+	    "Compilar, linkar e depurar",
+	    "Busca (Fetch), Decodificação (Decode) e Execução (Execute)",
+	    "Zerar, inverter e incrementar",
+	    "Ler teclado, pintar tela e reiniciar"
+	  ],
+	  "answer": 1,
+	  "explanation": "No ciclo fetch-execute, a CPU busca a instrução apontada pelo PC, decodifica seus bits de controle e executa a operação na ALU/registradores."
+	},
+	{
+	  "question": "Quais são os únicos três registradores internos presentes na CPU Hack?",
+	  "options": [
+	    "EAX, EBX e ECX",
+	    "SP, LCL e ARG",
+	    "D, A e PC",
+	    "R0, R1 e R2"
+	  ],
+	  "answer": 2,
+	  "explanation": "A CPU Hack possui uma arquitetura minimalista com apenas três registradores internos: D (dados), A (endereço/dados) e PC (contador de programa)."
+	},
+	{
+	  "question": "Na interface externa da CPU Hack, quais saídas são puramente combinacionais e quais são sincronizadas pelo clock?",
+	  "options": [
+	    "addressM e pc são combinacionais; outM e writeM são sincronizadas pelo clock",
+	    "Todas as quatro saídas da CPU são sincronizadas pelo clock",
+	    "Todas as quatro saídas da CPU são puramente combinacionais",
+	    "outM e writeM são combinacionais; addressM e pc são sincronizadas pelo clock"
+	  ],
+	  "answer": 3,
+	  "explanation": "outM e writeM respondem imediatamente à instrução atual (combinacionais), enquanto addressM e pc consolidam seus valores na borda do clock."
+	},
+	{
+	  "question": "O que acontece internamente na CPU Hack quando o bit mais significativo (op-code) de instruction é igual a 0?",
+	  "options": [
+	    "Trata-se de uma A-instruction e os 16 bits da instrução são encaminhados para gravação no ARegister",
+	    "A CPU ignora o ARegister e envia instruction diretamente para o DRegister",
+	    "O PC é zerado imediatamente como se reset estivesse ativo",
+	    "A ALU executa uma operação de OR bit a bit entre D e M"
+	  ],
+	  "answer": 0,
+	  "explanation": "Quando op-code == 0 (A-instruction), o multiplexador seleciona a própria instruction para ser carregada no ARegister."
+	},
+	{
+	  "question": "Quais três informações a CPU Hack combina para decidir se ativa o pino load do PC para realizar um salto?",
+	  "options": [
+	    "Os bits ddd da instrução, o pino reset e a saída inM",
+	    "Os três bits jjj da C-instruction e os dois bits de status zr e ng da ALU",
+	    "O endereço da ROM, o código do teclado e o bit a",
+	    "Apenas o valor armazenado no DRegister"
+	  ],
+	  "answer": 1,
+	  "explanation": "A lógica de jump compara a condição especificada pelos bits jjj com o estado do resultado da ALU indicado por zr (zero) e ng (negativo)."
+	},
+	{
+	  "question": "Quais dispositivos internos são unificados pelo chip Memory do computador Hack?",
+	  "options": [
+	    "ROM32K, ALU e CPU",
+	    "RAM8, RAM64 e Register",
+	    "RAM16K, Screen e Keyboard",
+	    "PC, ARegister e DRegister"
+	  ],
+	  "answer": 2,
+	  "explanation": "O chip Memory unifica a RAM16K (0–16.383), a Screen (16.384–24.575) e o Keyboard (24.576) em um único espaço de endereçamento."
+	},
+	{
+	  "question": "Se a CPU solicitar à Memory a leitura do endereço decimal 16.384, qual dispositivo responderá e em qual endereço interno?",
+	  "options": [
+	    "RAM16K, no último endereço (16.383)",
+	    "Keyboard, no endereço único 24.576",
+	    "ROM32K, no endereço 16.384",
+	    "Screen, no seu endereço interno 0"
+	  ],
+	  "answer": 3,
+	  "explanation": "O mapa de vídeo Screen começa exatamente no endereço 16.384 da Memory, correspondendo ao deslocamento interno 0 da tela."
+	},
+	{
+	  "question": "Quais são os três chips que compõem o chip Computer top-level e qual é sua única entrada externa?",
+	  "options": [
+	    "ROM32K, CPU e Memory, tendo apenas reset como entrada externa",
+	    "ALU, RAM16K e PC, tendo clock como entrada externa",
+	    "ARegister, DRegister e Screen, tendo keyboard como entrada externa",
+	    "ROM32K, Assembler e CPU, tendo instruction como entrada externa"
+	  ],
+	  "answer": 0,
+	  "explanation": "O chip Computer conecta ROM32K, CPU e Memory em dois laços fechados e expõe apenas o pino de entrada reset."
+	},
+	{
+	  "question": "Qual ordem de construção dos chips é recomendada para o Projeto 5 no simulador de hardware?",
+	  "options": [
+	    "Computer -> CPU -> Memory",
+	    "Memory -> CPU -> Computer",
+	    "CPU -> Computer -> Memory",
+	    "ROM32K -> ALU -> Bit"
+	  ],
+	  "answer": 1,
+	  "explanation": "Recomenda-se construir primeiro a Memory, depois a CPU e por último integrar ambos com a ROM32K no chip Computer."
+	}
+      ]
+    };
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>
