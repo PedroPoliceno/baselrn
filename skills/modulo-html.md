@@ -5,17 +5,17 @@ description: Gera páginas de módulos HTML estáticos para o catálogo BaseLRN 
 
 # modulo-html
 
-## Summary
+## Sumário
 
-Gera páginas HTML estáticas autossuficientes para módulos de curso no padrão exato do **BaseLRN**, preservando estrutura DOM, classes, navegação, bloco de vídeo, artigo técnico, quiz de 10 questões e scripts sem depender de `builder.py` e evitando divergências visuais ou estruturais entre módulos e cursos.
+Gera páginas HTML estáticas autossuficientes para módulos de curso no padrão exato do **BaseLRN**, preservando estrutura DOM, classes, navegação, bloco de vídeo, artigo técnico, quiz de 10 questões e scripts, evitando divergências visuais ou estruturais entre módulos e cursos.
 
-## When to Use
+## Quando usar
 
 - Gerar páginas `modulo-XX.html` para novos módulos de cursos estáticos no mesmo padrão.
 - Replicar exatamente a estrutura HTML, classes (`topbar`, `topbar-left`, `menu-toggle`, `brand`, `brand-badge`, `topbar-nav`, `topbar-link`, `theme-btn`, `layout`, `sidebar`, `sidebar-section-title`, `sidebar-list`, `sidebar-item`, `status-dot`, `toc-list`, `main`, `container`, `nav-buttons`, `btn`, `btn-outline`, `btn-primary`, `video-card`, `video-header`, `video-title`, `video-tag`, `video-description`, `video-wrapper`, `video-note`, `lesson-card`, `table-responsive`, `code-block-wrapper`, `code-block-header`, `copy-btn`, `quiz-section`, `quiz-header`, `quiz-badge`, `quiz-actions`, `quiz-result`), scripts (`../../assets/js/app.js` e `window.QUIZ_DATA`) e navegação dos módulos existentes.
-- Atualizar ou gerar módulos estáticos sem rodar `builder.py` nem quebrar o layout, o tema ou o rastreamento de progresso da plataforma.
+- Atualizar ou gerar módulos estáticos sem quebrar o layout, o tema ou o rastreamento de progresso da plataforma.
 
-## Steps
+## Passos
 
 ### 1. Preservar o esqueleto HTML e os caminhos relativos
 - Abra com:
@@ -49,7 +49,7 @@ Gera páginas HTML estáticas autossuficientes para módulos de curso no padrão
 ### 3. Montar a navegação, o bloco de vídeo e o artigo
 - Use `<div class="nav-buttons">` no topo e no rodapé de `.container` com links `.btn.btn-outline` e `.btn.btn-primary` (`← Catálogo`, `← Anterior: Módulo XX`, `Próximo: Módulo XX →` ou `Concluir Curso ✓`).
 - Inclua `<section class="video-card">` com:
-  - `.video-header`: `<h2 class="video-title">🎬 Resumo em Vídeo — Módulo XX</h2>` e `<span class="video-tag">NotebookLM Overview</span>`
+  - `.video-header`: `<h2 class="video-title">🎬 Resumo em Vídeo — Módulo XX</h2>` e `<span class="video-tag">Overview</span>`
   - `<p class="video-description">...</p>`
   - `.video-wrapper` com `<video controls preload="metadata" poster=""><source src="videos/modulo-XX.mp4" type="video/mp4" />Seu navegador não suporta reprodução de vídeo HTML5.</video>`
   - `<p class="video-note">...</p>` explicando como salvar o arquivo em `videos/modulo-XX.mp4` sem depender de `builder.py`.
