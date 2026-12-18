@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 3: Branches, HEAD e Integração — Git no Dia a Dia</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Git</span>
+      </a>
+    </div>
+    <nav class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Modelo Mental e Arquitetura</span>
+	    <span class="status-dot" data-progress-key="git:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Configuração e Ciclo Local</span>
+	    <span class="status-dot" data-progress-key="git:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="active">
+	    <span>03. Branches, HEAD e Integração</span>
+	    <span class="status-dot" data-progress-key="git:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Remotos e Sincronização</span>
+	    <span class="status-dot" data-progress-key="git:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Histórico e Workflows</span>
+	    <span class="status-dot" data-progress-key="git:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Produtividade e Diagnóstico</span>
+	    <span class="status-dot" data-progress-key="git:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#branches-e-head">O que são branches e o ponteiro HEAD</a></li>
+	<li><a href="#criando-e-trocando">Criando, trocando e gerenciando branches</a></li>
+	<li><a href="#visualizando-divergencias">Visualizando divergências no histórico</a></li>
+	<li><a href="#merge-e-conflitos">Fast-forward, Three-way merge e conflitos</a></li>
+	<li><a href="#resumo-modulo-3">Resumo rápido para fixação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-02.html" class="btn btn-outline">← Anterior: Módulo 02</a>
+	  <a href="modulo-04.html" class="btn btn-primary">Próximo: Módulo 04 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 03</h2>
+	    <span class="video-tag">Overview</span>
+	  </div>
+	  <p class="video-description">Ponteiros de branch, HEAD, troca com git switch, visualização de grafo e resolução de conflitos de merge.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-03.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-3-branches">Módulo 3: Branches, HEAD e Integração</h1>
+	  <p>O sistema de <em>branches</em> (ramificações) permite trabalhar em linhas paralelas e isoladas sem quebrar o código principal — de forma leve, rápida e segura.</p>
+
+	  <h2 id="branches-e-head">1. O que são branches e o papel do ponteiro HEAD</h2>
+	  <p>No Git, uma <strong>branch é apenas um ponteiro leve e móvel de 41 bytes</strong> apontando para um commit específico (40 caracteres do hash SHA-1 + quebra de linha). O ponteiro especial <strong>HEAD</strong> indica qual é a branch local ativa no momento.</p>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code># Cria o ponteiro testing sem sair da branch atual
+git branch testing</code></pre>
+	  </div>
+
+	  <h2 id="criando-e-trocando">2. Criando, trocando e gerenciando branches</h2>
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Ação desejada</th>
+		  <th>Comando moderno (<code>git switch</code>)</th>
+		  <th>Comando clássico</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>Apenas criar uma branch</td>
+		  <td>—</td>
+		  <td><code>git branch &lt;nome&gt;</code></td>
+		</tr>
+		<tr>
+		  <td>Trocar para branch existente</td>
+		  <td><code>git switch &lt;nome&gt;</code></td>
+		  <td><code>git checkout &lt;nome&gt;</code></td>
+		</tr>
+		<tr>
+		  <td>Criar e já trocar</td>
+		  <td><code>git switch -c &lt;nome&gt;</code></td>
+		  <td><code>git checkout -b &lt;nome&gt;</code></td>
+		</tr>
+		<tr>
+		  <td>Voltar para a branch anterior</td>
+		  <td><code>git switch -</code></td>
+		  <td><code>git checkout -</code></td>
+		</tr>
+		<tr>
+		  <td>Apagar branch já integrada</td>
+		  <td>—</td>
+		  <td><code>git branch -d &lt;nome&gt;</code></td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h2 id="visualizando-divergencias">3. Visualizando divergências no histórico</h2>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git log --oneline --decorate --graph --all</code></pre>
+	  </div>
+
+	  <h2 id="merge-e-conflitos">4. Integrando código na prática: Fast-forward, Three-way merge e conflitos</h2>
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Tipo de merge</th>
+		  <th>Quando acontece</th>
+		  <th>O que o Git faz</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><strong>Fast-forward</strong></td>
+		  <td>Não houve commits novos na branch de destino.</td>
+		  <td>Move o ponteiro da branch atual para frente até o último commit da outra branch.</td>
+		</tr>
+		<tr>
+		  <td><strong>Three-way merge</strong></td>
+		  <td>As duas branches evoluíram com commits diferentes.</td>
+		  <td>Compara as pontas e o ancestral comum, criando um novo <em>merge commit</em> com dois pais.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h3 id="resolvendo-conflitos">Como lidar com conflitos de merge</h3>
+	  <p>Quando duas branches editam o mesmo trecho do mesmo arquivo, o Git pausa e adiciona marcadores:</p>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>text</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+puts 'hola world'
+=======
+puts 'hello mundo'
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; mundo</code></pre>
+	  </div>
+	  <p>Para resolver: edite o arquivo removendo os marcadores, rode <code>git add</code> e finalize com <code>git commit</code>.</p>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Branches são ponteiros leves de 41 bytes, <code>HEAD</code> indica o contexto ativo e conflitos são resolvidos manualmente com <code>git add</code> + <code>git commit</code>.</p>
+	  </blockquote>
+
+	  <h2 id="resumo-modulo-3">5. Resumo rápido para fixação</h2>
+	  <ul>
+	    <li>Prefira <code>git switch</code> e <code>git switch -c</code> para alternar e criar ramificações.</li>
+	    <li>Use <code>git log --oneline --decorate --graph --all</code> para enxergar todas as branches.</li>
+	    <li>Limpe branches antigas já integradas com <code>git branch -d</code>.</li>
+	  </ul>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 03</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="git" data-module-id="modulo-03"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-02.html" class="btn btn-outline">← Anterior: Módulo 02</a>
+	  <a href="modulo-04.html" class="btn btn-primary">Próximo: Módulo 04 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-03",
+      "questions": [
+	    {
+		  "question": "O que é uma branch no Git internamente?",
+		  "options": [
+			"Uma cópia completa da pasta do projeto",
+			"Um ponteiro leve de 41 bytes para um commit",
+			"Um arquivo ZIP no diretório .git",
+			"Uma tabela no servidor remoto"
+		  ],
+		  "answer": 1,
+		  "explanation": "É um arquivo de 41 bytes contendo o SHA-1 de 40 caracteres e uma quebra de linha."
+	    },
+	    {
+		  "question": "Para que aponta o ponteiro especial HEAD no Git?",
+		  "options": [
+			"Sempre para o primeiro commit",
+			"Para a branch local ativa no momento",
+			"Para o servidor remoto",
+			"Para a pasta .gitignore"
+		  ],
+		  "answer": 1,
+		  "explanation": "HEAD indica em qual branch local você está trabalhando."
+	    },
+	    {
+		  "question": "Qual comando moderno cria e já troca para uma nova branch?",
+		  "options": [
+			"git switch -c <nome>",
+			"git branch -d <nome>",
+			"git switch -",
+			"git merge <nome>"
+		  ],
+		  "answer": 0,
+		  "explanation": "git switch -c (ou --create) cria e alterna para a branch."
+	    },
+	    {
+		  "question": "Qual comando volta rapidamente para a branch em que você estava antes?",
+		  "options": [
+			"git switch -",
+			"git branch -v",
+			"git log --all",
+			"git reset"
+		  ],
+		  "answer": 0,
+		  "explanation": "O hífen (-) alterna de volta para a branch anterior."
+	    },
+	    {
+		  "question": "Qual opção de git log mostra o grafo colorido/textual de todas as branches?",
+		  "options": [
+			"git log --oneline --decorate --graph --all",
+			"git log --simple",
+			"git log --branch",
+			"git status --graph"
+		  ],
+		  "answer": 0,
+		  "explanation": "Essa combinação resume commits, mostra ponteiros, desenha o grafo e inclui todas as branches."
+	    },
+	    {
+		  "question": "Quando ocorre um merge do tipo Fast-forward?",
+		  "options": [
+			"Quando há conflito no arquivo",
+			"Quando a branch de destino não recebeu novos commits desde a separação",
+			"Quando o repositório é clonado",
+			"Quando se usa git branch -d"
+		  ],
+		  "answer": 1,
+		  "explanation": "Sem divergência, o Git apenas avança o ponteiro."
+	    },
+	    {
+		  "question": "Quantos pais possui um merge commit gerado por um Three-way merge?",
+		  "options": [
+			"Um",
+			"Dois",
+			"Três",
+			"Zero"
+		  ],
+		  "answer": 1,
+		  "explanation": "O merge commit une duas linhas divergentes, possuindo dois commits pais."
+	    },
+	    {
+		  "question": "O que causa um conflito de merge?",
+		  "options": [
+			"Criar muitas branches",
+			"Duas branches modificarem o mesmo trecho do mesmo arquivo de formas diferentes",
+			"Usar git switch",
+			"Ter arquivos não rastreados"
+		  ],
+		  "answer": 1,
+		  "explanation": "Quando não pode decidir qual versão manter no mesmo trecho, o Git pausa para resolução manual."
+	    },
+	    {
+		  "question": "Quais passos finalizam a resolução de um conflito de merge?",
+		  "options": [
+			"Editar, remover marcadores, git add e git commit",
+			"Rodar apenas git status",
+			"Apagar a pasta .git",
+			"Rodar git clone"
+		  ],
+		  "answer": 0,
+		  "explanation": "Após ajustar o arquivo e remover <<<, === e >>>, faça git add e git commit."
+	    },
+	    {
+		  "question": "Como verificar quais branches já foram integradas à branch atual?",
+		  "options": [
+			"git branch --merged",
+			"git branch --open",
+			"git status --merged",
+			"git diff --merged"
+		  ],
+		  "answer": 0,
+		  "explanation": "git branch --merged lista branches seguras para remoção com git branch -d."
+	    }
+      ]
+};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

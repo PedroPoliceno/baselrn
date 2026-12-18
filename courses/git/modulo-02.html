@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 2: Configuração, Repositórios e Ciclo Local no Git — Git no Dia a Dia</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Git</span>
+      </a>
+    </div>
+    <nav class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Modelo Mental e Arquitetura</span>
+	    <span class="status-dot" data-progress-key="git:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="active">
+	    <span>02. Configuração e Ciclo Local</span>
+	    <span class="status-dot" data-progress-key="git:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Branches, HEAD e Integração</span>
+	    <span class="status-dot" data-progress-key="git:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Remotos e Sincronização</span>
+	    <span class="status-dot" data-progress-key="git:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Histórico e Workflows</span>
+	    <span class="status-dot" data-progress-key="git:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Produtividade e Diagnóstico</span>
+	    <span class="status-dot" data-progress-key="git:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#git-config">Configurando sua identidade (git config)</a></li>
+	<li><a href="#init-e-clone">Criando ou obtendo um repositório</a></li>
+	<li><a href="#status-e-gitignore">Ciclo de vida, git status e .gitignore</a></li>
+	<li><a href="#git-diff">Inspecionando exatamente o que mudou (git diff)</a></li>
+	<li><a href="#add-e-commit">Preparando e salvando snapshots</a></li>
+	<li><a href="#resumo-ciclo-diario">Resumo prático do ciclo diário</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-01.html" class="btn btn-outline">← Anterior: Módulo 01</a>
+	  <a href="modulo-03.html" class="btn btn-primary">Próximo: Módulo 03 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 02</h2>
+	    <span class="video-tag">Overview</span>
+	  </div>
+	  <p class="video-description">Configuração com git config, criação/clonagem de repositórios, inspeção com status/diff e commits.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-02.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-2-ciclo-local">Módulo 2: Configuração, Repositórios e Ciclo Local no Git</h1>
+	  <p>Se o Módulo 1 construiu o modelo mental de como o Git funciona, o Módulo 2 coloca esse conhecimento em movimento no terminal — cobrindo o conjunto de comandos mais repetido no dia a dia de quem programa.</p>
+
+	  <h2 id="git-config">1. Configurando sua identidade e preferências (<code>git config</code>)</h2>
+	  <p>A ferramenta <code>git config</code> lê e grava variáveis em três níveis hierárquicos (em ordem crescente de prioridade):</p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Nível</th>
+		  <th>Opção</th>
+		  <th>Onde é salvo</th>
+		  <th>Alcance</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><strong>System</strong></td>
+		  <td><code>--system</code></td>
+		  <td><code>/etc/gitconfig</code></td>
+		  <td>Todos os usuários do computador.</td>
+		</tr>
+		<tr>
+		  <td><strong>Global</strong></td>
+		  <td><code>--global</code></td>
+		  <td><code>~/.gitconfig</code></td>
+		  <td>Específico para o seu usuário em todos os projetos.</td>
+		</tr>
+		<tr>
+		  <td><strong>Local</strong></td>
+		  <td><code>--local</code> (padrão)</td>
+		  <td><code>.git/config</code></td>
+		  <td>Apenas para o repositório atual; sobrescreve os anteriores.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git config --global user.name "John Doe"
+git config --global user.email johndoe@example.com
+git config --list --show-origin</code></pre>
+	  </div>
+
+	  <h2 id="init-e-clone">2. Criando ou obtendo um repositório (<code>git init</code> e <code>git clone</code>)</h2>
+	  <p>Você pode transformar uma pasta existente em repositório com <code>git init</code> ou baixar uma cópia completa de um projeto remoto com <code>git clone</code>.</p>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code># Inicializar pasta existente
+git init
+git add *.c
+git commit -m 'Initial project version'
+
+# Clonar repositório existente
+git clone https://github.com/libgit2/libgit2</code></pre>
+	  </div>
+
+	  <h2 id="status-e-gitignore">3. Ciclo de vida dos arquivos, <code>git status</code> e <code>.gitignore</code></h2>
+	  <p>Na pasta de trabalho, todo arquivo é <strong>rastreado (<em>tracked</em>)</strong> ou <strong>não rastreado (<em>untracked</em>)</strong>. Use <code>git status</code> (ou <code>git status -s</code> para saída compacta) para inspecionar cada estado.</p>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>$ git status -s
+ M README
+MM Rakefile
+A  lib/git.rb
+?? LICENSE.txt</code></pre>
+	  </div>
+
+	  <p>Para ignorar arquivos temporários ou logs, liste os padrões no arquivo <code>.gitignore</code> (ex.: <code>*.[oa]</code>, <code>*~</code>, <code>/build/</code>).</p>
+
+	  <h2 id="git-diff">4. Inspecionando exatamente o que mudou (<code>git diff</code>)</h2>
+	  <ul>
+	    <li><code>git diff</code>: compara a <em>working tree</em> com a <em>staging area</em> (mudanças ainda não preparadas).</li>
+	    <li><code>git diff --staged</code> (ou <code>--cached</code>): compara a <em>staging area</em> com o último <em>commit</em>.</li>
+	  </ul>
+
+	  <h2 id="add-e-commit">5. Preparando e salvando snapshots (<code>git add</code> e <code>git commit</code>)</h2>
+	  <p>O comando <code>git add</code> fotografa o arquivo exatamente como está no momento em que é executado. Se você editar o arquivo depois, precisa rodar <code>git add</code> novamente.</p>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git add arquivo.txt
+git commit -m "Story 182: fix benchmarks for speed"
+# Atalho para arquivos já rastreados:
+git commit -a -m "Add new benchmarks"
+# Corrigir o último commit:
+git commit --amend</code></pre>
+	  </div>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Edite na <em>working tree</em>, inspecione com <code>git status</code> e <code>git diff</code>, prepare com <code>git add</code> e registre com <code>git commit</code>.</p>
+	  </blockquote>
+
+	  <h2 id="resumo-ciclo-diario">6. Resumo prático do ciclo diário</h2>
+	  <ol>
+	    <li><strong>Editar</strong> os arquivos na <em>working tree</em>.</li>
+	    <li><strong>Inspecionar</strong> com <code>git status</code> e <code>git diff</code>.</li>
+	    <li><strong>Preparar</strong> com <code>git add</code> (conferindo com <code>git diff --staged</code>).</li>
+	    <li><strong>Registrar</strong> com <code>git commit -m "mensagem"</code>.</li>
+	  </ol>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 02</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="git" data-module-id="modulo-02"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-01.html" class="btn btn-outline">← Anterior: Módulo 01</a>
+	  <a href="modulo-03.html" class="btn btn-primary">Próximo: Módulo 03 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-02",
+      "questions": [
+	    {
+		  "question": "Qual nível de configuração do Git possui maior prioridade?",
+		  "options": [
+			"--system",
+			"--global",
+			"--local (.git/config)",
+			"Variáveis do navegador"
+		  ],
+		  "answer": 2,
+		  "explanation": "A configuração local sobrescreve os níveis global e system."
+	    },
+	    {
+		  "question": "Qual comando cria uma subpasta .git em um diretório existente?",
+		  "options": [
+			"git clone",
+			"git init",
+			"git config",
+			"git start"
+		  ],
+		  "answer": 1,
+		  "explanation": "git init inicializa um novo repositório local criando a pasta .git."
+	    },
+	    {
+		  "question": "O que o comando git clone faz além de baixar os arquivos atuais?",
+		  "options": [
+			"Apaga o servidor remoto",
+			"Baixa todo o histórico do repositório e associa o remoto origin",
+			"Configura o .gitignore automaticamente",
+			"Executa git commit -a"
+		  ],
+		  "answer": 1,
+		  "explanation": "git clone baixa praticamente todos os dados e versões do servidor."
+	    },
+	    {
+		  "question": "No git status -s, o que significa ?? ao lado de um arquivo?",
+		  "options": [
+			"Arquivo modificado e staged",
+			"Arquivo não rastreado (untracked)",
+			"Arquivo ignorado",
+			"Conflito de merge"
+		  ],
+		  "answer": 1,
+		  "explanation": "?? indica arquivo novo que ainda não está sendo rastreado pelo Git."
+	    },
+	    {
+		  "question": "Qual comando compara o conteúdo da staging area com o último commit?",
+		  "options": [
+			"git diff",
+			"git diff --staged",
+			"git status -s",
+			"git add -p"
+		  ],
+		  "answer": 1,
+		  "explanation": "git diff --staged (ou --cached) mostra o que já está preparado para o próximo commit."
+	    },
+	    {
+		  "question": "Para que serve o arquivo .gitignore?",
+		  "options": [
+			"Armazenar senhas SSH",
+			"Listar padrões de arquivos que o Git deve ignorar",
+			"Salvar mensagens de commit",
+			"Configurar o editor padrão"
+		  ],
+		  "answer": 1,
+		  "explanation": "O .gitignore evita que logs, temporários e compilados sejam listados ou versionados."
+	    },
+	    {
+		  "question": "O que acontece se você rodar git add em um arquivo e depois editá-lo novamente antes do commit?",
+		  "options": [
+			"O commit inclui automaticamente a nova edição",
+			"Apenas a versão do momento do git add será commitada",
+			"O Git apaga o arquivo",
+			"O comando git add é desfeito"
+		  ],
+		  "answer": 1,
+		  "explanation": "git add fotografa o arquivo no momento em que é executado; é preciso rodá-lo de novo para incluir novas edições."
+	    },
+	    {
+		  "question": "Qual é o cuidado ao usar git commit -a?",
+		  "options": [
+			"Ele não funciona com arquivos já rastreados",
+			"Ele inclui todas as modificações de arquivos rastreados de uma vez",
+			"Ele faz push automático",
+			"Ele ignora a mensagem de commit"
+		  ],
+		  "answer": 1,
+		  "explanation": "Sem checar git status/diff antes, você pode acabar commitando alterações indesejadas."
+	    },
+	    {
+		  "question": "Qual comando permite corrigir o último commit (esquecimento de arquivo ou erro na mensagem)?",
+		  "options": [
+			"git commit --amend",
+			"git init --fix",
+			"git diff --amend",
+			"git status --fix"
+		  ],
+		  "answer": 0,
+		  "explanation": "git commit --amend refaz o último commit usando a staging area atual."
+	    },
+	    {
+		  "question": "Qual opção lista todas as configurações ativas e o arquivo de origem de cada uma?",
+		  "options": [
+			"git config --list --show-origin",
+			"git status --config",
+			"git info --all",
+			"git log --config"
+		  ],
+		  "answer": 0,
+		  "explanation": "git config --list --show-origin exibe todas as chaves e de qual arquivo vieram."
+	    }
+      ]
+};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

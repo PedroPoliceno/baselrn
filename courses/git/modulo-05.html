@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 5: Reescrita de Histórico e Fluxos de Trabalho — Git no Dia a Dia</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Git</span>
+      </a>
+    </div>
+    <nav class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Modelo Mental e Arquitetura</span>
+	    <span class="status-dot" data-progress-key="git:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Configuração e Ciclo Local</span>
+	    <span class="status-dot" data-progress-key="git:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Branches, HEAD e Integração</span>
+	    <span class="status-dot" data-progress-key="git:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Remotos e Sincronização</span>
+	    <span class="status-dot" data-progress-key="git:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="active">
+	    <span>05. Histórico e Workflows</span>
+	    <span class="status-dot" data-progress-key="git:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Produtividade e Diagnóstico</span>
+	    <span class="status-dot" data-progress-key="git:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#merge-vs-rebase">Merge vs. Rebase</a></li>
+	<li><a href="#regra-de-ouro">A Regra de Ouro do Rebase</a></li>
+	<li><a href="#rebase-interativo">Rebase interativo (git rebase -i)</a></li>
+	<li><a href="#boas-praticas-commit">Boas práticas para commits legíveis</a></li>
+	<li><a href="#workflows-equipe">Topic branches, develop/master e Fork + PR</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-04.html" class="btn btn-outline">← Anterior: Módulo 04</a>
+	  <a href="modulo-06.html" class="btn btn-primary">Próximo: Módulo 06 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 05</h2>
+	    <span class="video-tag">Overview</span>
+	  </div>
+	  <p class="video-description">Merge vs rebase, regra de ouro, rebase interativo, convenções de commit e fluxo Fork + Pull Request.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-05.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-5-workflows">Módulo 5: Reescrita de Histórico e Fluxos de Trabalho</h1>
+	  <p>Em equipe, manter o histórico legível e os fluxos de entrega previsíveis é tão importante quanto fazer o código funcionar.</p>
+
+	  <h2 id="merge-vs-rebase">1. Merge vs. Rebase: Duas formas de integrar alterações</h2>
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Critério</th>
+		  <th><code>git merge</code></th>
+		  <th><code>git rebase</code></th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>Formato do histórico</td>
+		  <td>Preserva ramificações e <em>merge commits</em>.</td>
+		  <td>Cria um <strong>histórico linear e limpo</strong>.</td>
+		</tr>
+		<tr>
+		  <td>Resultado nos arquivos</td>
+		  <td>Idêntico.</td>
+		  <td>Idêntico.</td>
+		</tr>
+		<tr>
+		  <td>Quando preferir</td>
+		  <td>Preservar o registro real de integrações paralelas.</td>
+		  <td>Limpar e atualizar branch local antes de revisão.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h2 id="regra-de-ouro">2. A Regra de Ouro do Rebase</h2>
+	  <blockquote>
+	    <p><strong>Regra de Ouro:</strong> Nunca faça rebase de commits que já saíram do seu repositório e nos quais outras pessoas possam ter baseado trabalho.</p>
+	  </blockquote>
+
+	  <h2 id="rebase-interativo">3. Organizando seus commits antes da revisão (<code>git rebase -i</code>)</h2>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git rebase -i HEAD~3</code></pre>
+	  </div>
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Comando</th>
+		  <th>Ação executada</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr><td><code>pick (p)</code></td><td>Mantém o commit como está.</td></tr>
+		<tr><td><code>reword (r)</code></td><td>Edita apenas a mensagem do commit.</td></tr>
+		<tr><td><code>edit (e)</code></td><td>Pausa para alterar arquivos ou dividir o commit.</td></tr>
+		<tr><td><code>squash (s)</code></td><td>Une ao commit anterior combinando as mensagens.</td></tr>
+		<tr><td><code>fixup (f)</code></td><td>Une ao anterior descartando a mensagem deste commit.</td></tr>
+		<tr><td><code>drop (d)</code></td><td>Remove o commit do histórico.</td></tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h2 id="boas-praticas-commit">4. Boas práticas para commits legíveis</h2>
+	  <ul>
+	    <li>Verifique espaços sobrando com <code>git diff --check</code>.</li>
+	    <li>Separe alterações por assunto lógico (use <code>git add --patch</code> se necessário).</li>
+	    <li>Escreva o título curto (até <strong>50 caracteres</strong>) no <strong>imperativo</strong>, seguido de linha em branco e corpo quebrado em ~72 caracteres.</li>
+	  </ul>
+
+	  <h2 id="workflows-equipe">5. Fluxos de colaboração em equipe</h2>
+	  <ol>
+	    <li><strong>Topic branches:</strong> branches curtas dedicadas a uma única tarefa/correção.</li>
+	    <li><strong>Ciclo <code>master</code> e <code>develop</code>:</strong> <code>master</code> guarda código estável de produção e <code>develop</code> integra as entregas.</li>
+	    <li><strong>Fork + Pull Request (GitHub Flow):</strong> crie um fork, envie sua <em>topic branch</em>, abra um PR para revisão e mantenha atualizado via <code>upstream</code>.</li>
+	  </ol>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 05</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="git" data-module-id="modulo-05"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-04.html" class="btn btn-outline">← Anterior: Módulo 04</a>
+	  <a href="modulo-06.html" class="btn btn-primary">Próximo: Módulo 06 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-05",
+      "questions": [
+	    {
+		  "question": "O que o git rebase faz com os commits da sua branch?",
+		  "options": [
+			"Apaga todos eles",
+			"Reaplica os commits um a um sobre a ponta de outra branch",
+			"Cria um merge commit com dois pais",
+			"Envia direto para produção"
+		  ],
+		  "answer": 1,
+		  "explanation": "O rebase reescreve os commits como novos hashes sobre a nova base."
+	    },
+	    {
+		  "question": "Qual é a Regra de Ouro do rebase?",
+		  "options": [
+			"Sempre fazer rebase na main",
+			"Nunca fazer rebase de commits já compartilhados com outras pessoas",
+			"Nunca usar rebase localmente",
+			"Sempre usar git push --force"
+		  ],
+		  "answer": 1,
+		  "explanation": "Reescrever histórico público causa conflitos estruturais para o time."
+	    },
+	    {
+		  "question": "Qual comando abre o rebase interativo dos últimos 3 commits?",
+		  "options": [
+			"git rebase -i HEAD~3",
+			"git merge -i 3",
+			"git commit -i 3",
+			"git log -i HEAD~3"
+		  ],
+		  "answer": 0,
+		  "explanation": "git rebase -i HEAD~3 lista os 3 últimos commits para reorganização."
+	    },
+	    {
+		  "question": "No rebase interativo, qual a diferença entre squash e fixup?",
+		  "options": [
+			"squash combina as mensagens; fixup descarta a mensagem do commit unido",
+			"fixup apaga o código",
+			"squash remove os dois commits",
+			"Não há diferença"
+		  ],
+		  "answer": 0,
+		  "explanation": "Ambos unem o commit ao anterior, mas fixup ignora a mensagem secundária."
+	    },
+	    {
+		  "question": "Qual comando do rebase interativo remove um commit do histórico?",
+		  "options": [
+			"drop (d)",
+			"reword (r)",
+			"pick (p)",
+			"edit (e)"
+		  ],
+		  "answer": 0,
+		  "explanation": "drop (ou apagar a linha) remove o commit."
+	    },
+	    {
+		  "question": "Como deve ser escrita a primeira linha de uma boa mensagem de commit?",
+		  "options": [
+			"No passado e com 200 caracteres",
+			"No imperativo, curta (até 50 caracteres)",
+			"Em branco",
+			"Apenas com emojis"
+		  ],
+		  "answer": 1,
+		  "explanation": "O padrão clássico usa título imperativo de até 50 caracteres."
+	    },
+	    {
+		  "question": "Qual comando detecta erros de espaço em branco antes de commitar?",
+		  "options": [
+			"git diff --check",
+			"git status --space",
+			"git add --clean",
+			"git commit --check"
+		  ],
+		  "answer": 0,
+		  "explanation": "git diff --check aponta espaços sobrando no fim das linhas."
+	    },
+	    {
+		  "question": "No fluxo Fork + Pull Request, o que é um Fork?",
+		  "options": [
+			"Uma cópia do projeto sob sua própria conta/namespace",
+			"Um tipo de merge",
+			"Um erro de SSH",
+			"Um arquivo de configuração"
+		  ],
+		  "answer": 0,
+		  "explanation": "Permite contribuir sem ter permissão de escrita direta no repositório original."
+	    },
+	    {
+		  "question": "No fluxo master e develop, qual branch guarda código estável pronto para produção?",
+		  "options": [
+			"develop",
+			"master",
+			"feature",
+			"hotfix-temp"
+		  ],
+		  "answer": 1,
+		  "explanation": "master recebe código estável; develop integra as topic branches em andamento."
+	    },
+	    {
+		  "question": "O resultado final dos arquivos após merge e rebase de duas branches é:",
+		  "options": [
+			"Diferente",
+			"Idêntico",
+			"Sempre conflitante",
+			"Vazio"
+		  ],
+		  "answer": 1,
+		  "explanation": "Ambas chegam ao mesmo snapshot final, mudando apenas o formato do histórico."
+	    }
+      ]
+};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

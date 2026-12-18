@@ -52,7 +52,7 @@ Gera páginas HTML estáticas autossuficientes para módulos de curso no padrão
   - `.video-header`: `<h2 class="video-title">🎬 Resumo em Vídeo — Módulo XX</h2>` e `<span class="video-tag">Overview</span>`
   - `<p class="video-description">...</p>`
   - `.video-wrapper` com `<video controls preload="metadata" poster=""><source src="videos/modulo-XX.mp4" type="video/mp4" />Seu navegador não suporta reprodução de vídeo HTML5.</video>`
-  - `<p class="video-note">...</p>` explicando como salvar o arquivo em `videos/modulo-XX.mp4` sem depender de `builder.py`.
+  - `<p class="video-note">...</p>` explicando como salvar o arquivo em `videos/modulo-XX.mp4`.
 - Coloque o conteúdo principal dentro de `<article class="lesson-card">` com:
   - Headings: `<h1 id="...">`, seções `<h2 id="...">`, subseções `<h3 id="...">`
   - Textos e listas: parágrafos `<p>`, listas `<ul>` / `<ol>`

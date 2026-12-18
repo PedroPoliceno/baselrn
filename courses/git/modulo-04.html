@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 4: Repositórios Remotos e Sincronização — Git no Dia a Dia</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Git</span>
+      </a>
+    </div>
+    <nav class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Modelo Mental e Arquitetura</span>
+	    <span class="status-dot" data-progress-key="git:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Configuração e Ciclo Local</span>
+	    <span class="status-dot" data-progress-key="git:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Branches, HEAD e Integração</span>
+	    <span class="status-dot" data-progress-key="git:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="active">
+	    <span>04. Remotos e Sincronização</span>
+	    <span class="status-dot" data-progress-key="git:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Histórico e Workflows</span>
+	    <span class="status-dot" data-progress-key="git:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Produtividade e Diagnóstico</span>
+	    <span class="status-dot" data-progress-key="git:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#remotos-e-origin">Repositórios remotos e o apelido origin</a></li>
+	<li><a href="#tracking-branches">Branches remotas e de rastreamento</a></li>
+	<li><a href="#fetch-vs-pull">git fetch vs. git pull</a></li>
+	<li><a href="#git-push">Publicando com git push e excluindo branches</a></li>
+	<li><a href="#resumo-modulo-4">Resumo rápido para fixação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-03.html" class="btn btn-outline">← Anterior: Módulo 03</a>
+	  <a href="modulo-05.html" class="btn btn-primary">Próximo: Módulo 05 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 04</h2>
+	    <span class="video-tag">Overview</span>
+	  </div>
+	  <p class="video-description">Conexão com remotos, apelido origin, tracking branches, diferença entre fetch/pull e publicação com push.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-04.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-4-remotos">Módulo 4: Repositórios Remotos e Sincronização</h1>
+	  <p>Os repositórios remotos (<em>remotes</em>) são a ponte entre a sua máquina e a equipe, permitindo baixar atualizações de colegas e publicar suas entregas com segurança.</p>
+
+	  <h2 id="remotos-e-origin">1. Entendendo repositórios remotos e o apelido <code>origin</code></h2>
+	  <p>Ao clonar um projeto, o Git cria automaticamente o apelido padrão <strong>origin</strong> apontando para o servidor de origem.</p>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git remote -v
+git remote add pb https://github.com/paulboone/ticgit
+git remote show origin</code></pre>
+	  </div>
+
+	  <h2 id="tracking-branches">2. Branches remotas e branches de rastreamento (<em>tracking branches</em>)</h2>
+	  <p>Referências como <code>origin/master</code> são marcadores locais somente leitura. Vincule branches locais a remotas usando:</p>
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Situação</th>
+		  <th>Comando</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>Criar branch local rastreando remota</td>
+		  <td><code>git checkout -b &lt;branch&gt; &lt;remote&gt;/&lt;branch&gt;</code></td>
+		</tr>
+		<tr>
+		  <td>Vincular branch local existente</td>
+		  <td><code>git branch -u &lt;remote&gt;/&lt;branch&gt;</code></td>
+		</tr>
+		<tr>
+		  <td>Conferir vínculos e diferenças (ahead/behind)</td>
+		  <td><code>git branch -vv</code></td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h2 id="fetch-vs-pull">3. Baixando com segurança (<code>git fetch</code>) vs. integrando direto (<code>git pull</code>)</h2>
+	  <ul>
+	    <li><strong><code>git fetch</code>:</strong> baixa os novos dados para <code>.git</code> e atualiza ponteiros remotos, mas <strong>nunca altera seus arquivos nem faz merge automático</strong>.</li>
+	    <li><strong><code>git pull</code>:</strong> executa <code>fetch</code> seguido de integração automática na branch atual (configure <code>pull.rebase</code>).</li>
+	  </ul>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git config --global pull.rebase "false"  # merge
+git config --global pull.rebase "true"   # rebase</code></pre>
+	  </div>
+
+	  <h2 id="git-push">4. Publicando seu trabalho e limpando branches no servidor (<code>git push</code>)</h2>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code># Enviar commits
+git push origin master
+# Enviar e configurar upstream
+git push -u origin minha-branch
+# Apagar branch remota
+git push origin --delete serverfix</code></pre>
+	  </div>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Use <code>git fetch</code> para inspecionar sem alterar seu código, <code>git pull</code> para baixar e integrar, e <code>git push</code> para publicar.</p>
+	  </blockquote>
+
+	  <h2 id="resumo-modulo-4">5. Resumo rápido para fixação</h2>
+	  <ul>
+	    <li>Inspecione remotos com <code>git remote -v</code> e tracking branches com <code>git branch -vv</code>.</li>
+	    <li>Se um <code>git push</code> for rejeitado, baixe e integre as novidades do servidor antes de enviar novamente.</li>
+	  </ul>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 04</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="git" data-module-id="modulo-04"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-03.html" class="btn btn-outline">← Anterior: Módulo 03</a>
+	  <a href="modulo-05.html" class="btn btn-primary">Próximo: Módulo 05 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-04",
+      "questions": [
+	    {
+		  "question": "Qual é o apelido padrão criado pelo git clone para o servidor de origem?",
+		  "options": [
+			"upstream",
+			"origin",
+			"main",
+			"remote"
+		  ],
+		  "answer": 1,
+		  "explanation": "git clone configura automaticamente o remoto chamado origin."
+	    },
+	    {
+		  "question": "O que o comando git remote -v exibe?",
+		  "options": [
+			"Apenas a branch atual",
+			"Os apelidos e URLs de fetch e push de cada remoto",
+			"Os commits locais",
+			"Os conflitos pendentes"
+		  ],
+		  "answer": 1,
+		  "explanation": "-v (verbose) lista as URLs associadas aos remotos."
+	    },
+	    {
+		  "question": "Qual é a diferença principal entre git fetch e git pull?",
+		  "options": [
+			"git fetch apenas baixa dados sem alterar sua working tree",
+			"git fetch apaga branches locais",
+			"git pull não acessa a rede",
+			"São comandos idênticos"
+		  ],
+		  "answer": 0,
+		  "explanation": "git fetch baixa commits/referências sem fazer merge automático; git pull baixa e integra."
+	    },
+	    {
+		  "question": "Qual comando lista todas as branches locais e se estão à frente ou atrás do servidor?",
+		  "options": [
+			"git branch -vv",
+			"git remote show",
+			"git status -a",
+			"git log --remote"
+		  ],
+		  "answer": 0,
+		  "explanation": "git branch -vv mostra as tracking branches e o status ahead/behind."
+	    },
+	    {
+		  "question": "O que faz git config --global pull.rebase 'true'?",
+		  "options": [
+			"Desativa o git pull",
+			"Faz o git pull reaplicar commits locais via rebase em vez de merge",
+			"Força git push --force",
+			"Apaga a branch master"
+		  ],
+		  "answer": 1,
+		  "explanation": "Com pull.rebase true, o pull mantém o histórico linear usando rebase."
+	    },
+	    {
+		  "question": "Por que um git push pode ser rejeitado pelo servidor?",
+		  "options": [
+			"Porque você não rodou git init",
+			"Porque outro colega enviou commits mais novos para a mesma branch",
+			"Porque há arquivos no .gitignore",
+			"Porque o SHA-1 mudou"
+		  ],
+		  "answer": 1,
+		  "explanation": "É necessário baixar e integrar as alterações remotas antes de enviar novamente."
+	    },
+	    {
+		  "question": "Qual comando remove uma branch no servidor remoto?",
+		  "options": [
+			"git branch -d origin/nome",
+			"git push origin --delete nome",
+			"git remote rm nome",
+			"git delete nome"
+		  ],
+		  "answer": 1,
+		  "explanation": "git push origin --delete <branch> remove o ponteiro no servidor."
+	    },
+	    {
+		  "question": "Você pode fazer commits diretamente em origin/master?",
+		  "options": [
+			"Sim, sempre",
+			"Não, origin/master é uma referência remota somente leitura",
+			"Apenas com --amend",
+			"Apenas se estiver offline"
+		  ],
+		  "answer": 1,
+		  "explanation": "Referências remoto/branch apenas refletem o último estado conhecido do servidor."
+	    },
+	    {
+		  "question": "O que a flag -u em git push -u origin minha-branch faz?",
+		  "options": [
+			"Apaga a branch",
+			"Configura a branch remota como upstream (tracking branch)",
+			"Faz rebase automático",
+			"Ignora conflitos"
+		  ],
+		  "answer": 1,
+		  "explanation": "Facilita futuros git pull e git push sem precisar repetir os argumentos."
+	    },
+	    {
+		  "question": "Qual atalho representa a branch upstream configurada para a branch atual?",
+		  "options": [
+			"@{u}",
+			"@head",
+			"@origin",
+			"#upstream"
+		  ],
+		  "answer": 0,
+		  "explanation": "@{u} ou @{upstream} pode ser usado em comandos locais como git merge @{u}."
+	    }
+      ]
+};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

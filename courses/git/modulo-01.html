@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 1: Modelo Mental e Arquitetura do Git — Git no Dia a Dia</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Git</span>
+      </a>
+    </div>
+    <nav class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="active">
+	    <span>01. Modelo Mental e Arquitetura</span>
+	    <span class="status-dot" data-progress-key="git:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Configuração e Ciclo Local</span>
+	    <span class="status-dot" data-progress-key="git:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Branches, HEAD e Integração</span>
+	    <span class="status-dot" data-progress-key="git:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Remotos e Sincronização</span>
+	    <span class="status-dot" data-progress-key="git:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Histórico e Workflows</span>
+	    <span class="status-dot" data-progress-key="git:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="">
+	    <span>06. Produtividade e Diagnóstico</span>
+	    <span class="status-dot" data-progress-key="git:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#snapshots-e-hashes">Snapshots em vez de deltas e hashes SHA-1</a></li>
+	<li><a href="#seguranca-do-historico">Segurança do histórico</a></li>
+	<li><a href="#tres-estados-e-areas">Os três estados e as três áreas</a></li>
+	<li><a href="#cli-vs-gui">Linha de comando (CLI) vs. GUIs</a></li>
+	<li><a href="#resumo-fixacao">Resumo rápido para fixação</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-primary">Próximo: Módulo 02 →</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 01</h2>
+	    <span class="video-tag">Overview</span>
+	  </div>
+	  <p class="video-description">Visão geral sobre snapshots, hashes SHA-1, natureza aditiva do histórico e os três estados/áreas do Git.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-01.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-1-modelo-mental">Módulo 1: Modelo Mental e Arquitetura do Git</h1>
+	  <p>Antes de aprender comandos no terminal, é fundamental compreender como o Git pensa e organiza informações por baixo dos panos. Conforme a Trilha de Git e o livro <em>Pro Git</em>, construir esse modelo mental logo no início evita erros de leitura e dá segurança para usar a ferramenta no dia a dia.</p>
+
+	  <h2 id="snapshots-e-hashes">1. Como o Git enxerga seus arquivos: Snapshots em vez de deltas (e o papel dos hashes)</h2>
+	  <p>Ao contrário de sistemas tradicionais de controle de versão (como CVS, Subversion ou Perforce), o Git trata o histórico como uma sequência de fotografias (<em>snapshots</em>) de um mini sistema de arquivos completo.</p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Aspecto</th>
+		  <th>Sistemas tradicionais (CVS, Subversion, Perforce)</th>
+		  <th>Git</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td>Visão dos dados</td>
+		  <td>Uma lista de arquivos e as alterações feitas em cada um ao longo do tempo.</td>
+		  <td>Uma sequência de <em>snapshots</em> (&ldquo;fotografias&rdquo;) de um mini sistema de arquivos completo.</td>
+		</tr>
+		<tr>
+		  <td>O que é armazenado</td>
+		  <td>Deltas: apenas as diferenças (linhas adicionadas ou removidas) em relação à versão anterior.</td>
+		  <td>Snapshots: o estado completo de todos os arquivos no momento do <em>commit</em>.</td>
+		</tr>
+		<tr>
+		  <td>Arquivos sem alteração</td>
+		  <td>Não há novo delta registrado para o arquivo.</td>
+		  <td>O Git não copia o arquivo novamente; cria um link para a versão idêntica já salva.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h3 id="hashes-sha1">A garantia de integridade pelos hashes SHA-1</h3>
+	  <p>Antes de guardar qualquer arquivo ou estrutura de pastas, o Git calcula um <em>checksum</em> usando o <strong>hash SHA-1</strong>, gerando uma sequência única de <strong>40 caracteres hexadecimais</strong> (0–9 e a–f) a partir do conteúdo. Qualquer alteração mínima gera um hash completamente diferente, impedindo corrupção silenciosa.</p>
+
+	  <blockquote>
+	    <p><strong>Resumo da seção:</strong> Cada versão salva no Git é uma fotografia completa do projeto protegida por um código criptográfico único (hash SHA-1), garantindo integridade e rastreabilidade.</p>
+	  </blockquote>
+
+	  <h2 id="seguranca-do-historico">2. Por que é difícil perder trabalho salvo: A segurança do histórico</h2>
+	  <p>Quase todas as operações do Git apenas <strong>adicionam dados</strong> ao banco de dados do projeto, permitindo experimentar soluções e refatorar código sem receio.</p>
+	  <ul>
+	    <li><strong>Antes do commit (alterações não salvas):</strong> modificações apenas no diretório de trabalho ainda podem ser perdidas ou bagunçadas.</li>
+	    <li><strong>Depois do commit (snapshots salvos):</strong> perder informações torna-se muito difícil — especialmente quando o histórico é enviado regularmente para um repositório remoto.</li>
+	  </ul>
+
+	  <h2 id="tres-estados-e-areas">3. O coração do Git: Os três estados e as três áreas</h2>
+	  <p>O conceito mais importante para destravar todo o aprendizado posterior é entender que um arquivo pode estar em <strong>três estados principais</strong>, que correspondem diretamente a <strong>três áreas distintas</strong>:</p>
+
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Estado do arquivo</th>
+		  <th>Área correspondente</th>
+		  <th>O que significa na prática</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><em>Modified</em> (Modificado)</td>
+		  <td><em>Working tree</em> (ou <em>Working directory</em>)</td>
+		  <td>O arquivo foi alterado no disco, mas a mudança ainda não foi salva no histórico.</td>
+		</tr>
+		<tr>
+		  <td><em>Staged</em> (Preparado)</td>
+		  <td><em>Staging area</em> (tecnicamente <em>index</em>)</td>
+		  <td>A versão atual do arquivo modificado foi marcada para entrar no próximo <em>snapshot</em> (<em>commit</em>).</td>
+		</tr>
+		<tr>
+		  <td><em>Committed</em> (Salvo)</td>
+		  <td><em>Git directory</em> (pasta <code>.git</code>)</td>
+		  <td>Os dados estão armazenados com segurança no banco de dados local do projeto.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code># 1. Modificar arquivos na working tree
+# 2. Preparar na staging area
+git add arquivo.txt
+# 3. Salvar snapshot no Git directory (.git)
+git commit -m "Atualiza arquivo.txt"</code></pre>
+	  </div>
+
+	  <h2 id="cli-vs-gui">4. Onde usar o Git: Linha de comando (CLI) vs. Interfaces Gráficas (GUIs)</h2>
+	  <p>Embora as GUIs facilitem a visualização inicial, dominar a linha de comando traz três razões práticas:</p>
+	  <ol>
+	    <li><strong>Acesso completo aos recursos:</strong> novos comandos e opções surgem primeiro no terminal.</li>
+	    <li><strong>Limitações intencionais das GUIs:</strong> a maioria expõe apenas um subconjunto das funcionalidades do Git.</li>
+	    <li><strong>Portabilidade do conhecimento:</strong> quem domina a CLI se adapta rapidamente a qualquer interface gráfica.</li>
+	  </ol>
+
+	  <h2 id="resumo-fixacao">5. Resumo rápido para fixação</h2>
+	  <ul>
+	    <li>O Git armazena <strong>snapshots</strong> completos (identificados por hashes <strong>SHA-1</strong> de 40 caracteres), e não apenas deltas.</li>
+	    <li>Quase todas as ações apenas <strong>adicionam dados</strong>, protegendo o trabalho já salvo em <em>commits</em>.</li>
+	    <li>Todo fluxo local gira em torno de <em>modified</em> / <em>working tree</em>, <em>staged</em> / <em>staging area</em> e <em>committed</em> / <em>Git directory</em>.</li>
+	    <li>Dominar a <strong>linha de comando</strong> garante acesso total à ferramenta.</li>
+	  </ul>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 01</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="git" data-module-id="modulo-01"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="../../index.html" class="btn btn-outline">← Catálogo</a>
+	  <a href="modulo-02.html" class="btn btn-primary">Próximo: Módulo 02 →</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-01",
+      "questions": [
+	    {
+		  "question": "Como o Git armazena as versões de um projeto em comparação aos VCS tradicionais?",
+		  "options": [
+			"Como snapshots de um mini sistema de arquivos completo",
+			"Apenas como diffs globais comprimidos em um único arquivo",
+			"Como cópias ZIP completas de todo o disco a cada save",
+			"Como deltas baseados exclusivamente no nome do arquivo"
+		  ],
+		  "answer": 0,
+		  "explanation": "O Git registra snapshots dos arquivos no momento do commit e referencia versões inalteradas por links."
+	    },
+	    {
+		  "question": "Quantos caracteres hexadecimais possui um hash SHA-1 padrão no Git?",
+		  "options": [
+			"16 caracteres",
+			"32 caracteres",
+			"40 caracteres",
+			"64 caracteres"
+		  ],
+		  "answer": 2,
+		  "explanation": "O checksum SHA-1 gera uma sequência hexadecimal de 40 caracteres (0–9 e a–f)."
+	    },
+	    {
+		  "question": "O que acontece quando um arquivo não muda entre dois commits no Git?",
+		  "options": [
+			"Ele é excluído do próximo snapshot",
+			"O Git cria um link para a versão idêntica já salva",
+			"O Git força um conflito de merge",
+			"Ele perde seu hash SHA-1"
+		  ],
+		  "answer": 1,
+		  "explanation": "Para economizar espaço, o Git reaponta para o objeto já armazenado."
+	    },
+	    {
+		  "question": "Qual princípio explica por que é difícil perder trabalho já commitado?",
+		  "options": [
+			"A compressão automática do servidor remoto",
+			"A natureza majoritariamente aditiva das operações do Git",
+			"O bloqueio de edição da pasta working tree",
+			"A ausência de hashes nos commits"
+		  ],
+		  "answer": 1,
+		  "explanation": "Quase todas as operações apenas adicionam dados ao banco de dados do Git."
+	    },
+	    {
+		  "question": "Qual área corresponde ao estado Staged?",
+		  "options": [
+			"Working tree",
+			"Staging area (index)",
+			"Remote tracking branch",
+			"Stash stack"
+		  ],
+		  "answer": 1,
+		  "explanation": "A staging area (index) armazena o que entrará no próximo commit."
+	    },
+	    {
+		  "question": "Onde ficam armazenados os metadados e o banco de objetos do repositório local?",
+		  "options": [
+			"Na pasta .git (Git directory)",
+			"No arquivo .gitignore",
+			"Na working directory",
+			"No cache do editor"
+		  ],
+		  "answer": 0,
+		  "explanation": "O Git directory (.git) contém o banco de dados local e é o que se copia ao clonar."
+	    },
+	    {
+		  "question": "O que significa o estado Modified?",
+		  "options": [
+			"O arquivo já está salvo no .git",
+			"O arquivo foi alterado no disco, mas ainda não foi commitado",
+			"O arquivo foi ignorado pelo .gitignore",
+			"O arquivo está em conflito remoto"
+		  ],
+		  "answer": 1,
+		  "explanation": "Modified indica alteração na working tree ainda não registrada no histórico."
+	    },
+	    {
+		  "question": "Qual é a ordem correta do fluxo local básico?",
+		  "options": [
+			"Commit -> Stage -> Modificar",
+			"Stage -> Modificar -> Commit",
+			"Modificar -> Stage -> Commit",
+			"Clone -> Commit -> Modificar"
+		  ],
+		  "answer": 2,
+		  "explanation": "Primeiro você modifica na working tree, prepara na staging area e então faz commit."
+	    },
+	    {
+		  "question": "Por que aprender a CLI ainda é importante mesmo usando GUIs?",
+		  "options": [
+			"Porque GUIs não suportam repositórios locais",
+			"Porque a CLI expõe todos os recursos e aumenta a portabilidade",
+			"Porque a CLI dispensa commits",
+			"Porque GUIs apagam o diretório .git"
+		  ],
+		  "answer": 1,
+		  "explanation": "A linha de comando dá acesso integral a todos os comandos e funciona em qualquer ambiente."
+	    },
+	    {
+		  "question": "Em qual momento alterações são mais vulneráveis a perda acidental?",
+		  "options": [
+			"Após push para o remoto",
+			"Após commit local",
+			"Antes do commit, apenas na working tree",
+			"Após checkout de tag"
+		  ],
+		  "answer": 2,
+		  "explanation": "Alterações não commitadas na working tree ainda não estão protegidas por um snapshot no histórico."
+	    }
+      ]
+};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

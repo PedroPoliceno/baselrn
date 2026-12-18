@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Módulo 6: Produtividade, Investigação e Manutenção — Git no Dia a Dia</title>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Menu">☰</button>
+      <a href="../../index.html" class="brand">
+	<span>BaseLRN</span>
+	<span class="brand-badge">Git</span>
+      </a>
+    </div>
+    <nav class="topbar-nav">
+      <a href="../../index.html" class="topbar-link">Catálogo</a>
+      <button id="theme-toggle" class="theme-btn" type="button">🌙 Escuro</button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-section-title">Módulos do Curso</div>
+      <ul class="sidebar-list">
+	<li class="sidebar-item">
+	  <a href="modulo-01.html" class="">
+	    <span>01. Modelo Mental e Arquitetura</span>
+	    <span class="status-dot" data-progress-key="git:modulo-01"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-02.html" class="">
+	    <span>02. Configuração e Ciclo Local</span>
+	    <span class="status-dot" data-progress-key="git:modulo-02"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-03.html" class="">
+	    <span>03. Branches, HEAD e Integração</span>
+	    <span class="status-dot" data-progress-key="git:modulo-03"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-04.html" class="">
+	    <span>04. Remotos e Sincronização</span>
+	    <span class="status-dot" data-progress-key="git:modulo-04"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-05.html" class="">
+	    <span>05. Histórico e Workflows</span>
+	    <span class="status-dot" data-progress-key="git:modulo-05"></span>
+	  </a>
+	</li>
+	<li class="sidebar-item">
+	  <a href="modulo-06.html" class="active">
+	    <span>06. Produtividade e Diagnóstico</span>
+	    <span class="status-dot" data-progress-key="git:modulo-06"></span>
+	  </a>
+	</li>
+      </ul>
+
+      <div class="sidebar-section-title">Neste Módulo</div>
+      <ul class="toc-list">
+	<li><a href="#stash-e-clean">Lidando com interrupções: git stash e git clean</a></li>
+	<li><a href="#staging-cirurgico">Staging cirúrgico (git add -p)</a></li>
+	<li><a href="#investigacao-bugs">Investigação e caça a bugs (grep, blame, bisect)</a></li>
+	<li><a href="#bisect-passo-a-passo">git bisect passo a passo</a></li>
+	<li><a href="#manutencao">Manutenção básica (gc e fsck)</a></li>
+	<li><a href="#quiz-section">Quiz de Fixação (10 questões)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+	<div class="nav-buttons">
+	  <a href="modulo-05.html" class="btn btn-outline">← Anterior: Módulo 05</a>
+	  <a href="../../index.html" class="btn btn-primary">Concluir Curso ✓</a>
+	</div>
+
+	<section class="video-card">
+	  <div class="video-header">
+	    <h2 class="video-title">🎬 Resumo em Vídeo — Módulo 06</h2>
+	    <span class="video-tag">Overview</span>
+	  </div>
+	  <p class="video-description">Stash, clean, staging parcial com add -p, investigação com grep/blame/bisect e manutenção básica.</p>
+	  <div class="video-wrapper">
+	    <video controls preload="metadata" poster="">
+	      <source src="videos/modulo-06.mp4" type="video/mp4" />
+	      Seu navegador não suporta reprodução de vídeo HTML5.
+	    </video>
+	  </div>
+	</section>
+
+	<article class="lesson-card">
+	  <h1 id="modulo-6-produtividade">Módulo 6: Produtividade, Investigação e Manutenção</h1>
+	  <p>Este módulo reúne as ferramentas que salvam horas em interrupções rápidas, refatorações granulares e caça a bugs.</p>
+
+	  <h2 id="stash-e-clean">1. Lidando com interrupções: <code>git stash</code> e <code>git clean</code></h2>
+	  <p>Use <code>git stash</code> para guardar alterações inacabadas em uma pilha temporária sem precisar fazer commits quebrados.</p>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git stash            # salva arquivos rastreados modificados
+git stash -u         # inclui arquivos não rastreados
+git stash list       # lista reservas na pilha
+git stash apply      # reaplica a última reserva</code></pre>
+	  </div>
+	  <p><strong>Cuidado com <code>git clean -f</code>:</strong> remove arquivos não rastreados permanentemente. Na dúvida, prefira <code>git stash --all</code>.</p>
+
+	  <h2 id="staging-cirurgico">2. Staging cirúrgico: Preparando partes de um arquivo (<code>git add -p</code>)</h2>
+	  <p>Quando você editou dois assuntos distintos no mesmo arquivo, use <code>git add -p</code> (ou <code>--patch</code>) para revisar e preparar bloco por bloco (<em>hunks</em>) respondendo <code>y</code> ou <code>n</code>.</p>
+
+	  <h2 id="investigacao-bugs">3. Investigação e caça a bugs (<code>git grep</code>, <code>git blame</code> e <code>git bisect</code>)</h2>
+	  <div class="table-responsive">
+	    <table>
+	      <thead>
+		<tr>
+		  <th>Ferramenta</th>
+		  <th>Para que serve</th>
+		</tr>
+	      </thead>
+	      <tbody>
+		<tr>
+		  <td><code>git grep</code></td>
+		  <td>Buscar texto ou regex no projeto atual ou em versões antigas do histórico.</td>
+		</tr>
+		<tr>
+		  <td><code>git blame</code></td>
+		  <td>Descobrir qual commit e autor alterou cada linha de um arquivo.</td>
+		</tr>
+		<tr>
+		  <td><code>git bisect</code></td>
+		  <td>Encontrar via busca binária qual commit introduziu um bug.</td>
+		</tr>
+	      </tbody>
+	    </table>
+	  </div>
+
+	  <h2 id="bisect-passo-a-passo">4. Como usar o <code>git bisect</code> passo a passo</h2>
+	  <div class="code-block-wrapper">
+	    <div class="code-block-header">
+	      <span>bash</span>
+	      <button type="button" class="copy-btn">Copiar</button>
+	    </div>
+	    <pre><code>git bisect start
+git bisect bad
+git bisect good v1.0
+# Teste o commit atual e marque como good ou bad até achar o culpado
+git bisect reset</code></pre>
+	  </div>
+
+	  <h2 id="manutencao">5. Manutenção básica do repositório (<code>git gc</code> e <code>git fsck</code>)</h2>
+	  <ul>
+	    <li><strong><code>git gc</code>:</strong> executa coleta de lixo, compactando objetos e removendo arquivos desnecessários.</li>
+	    <li><strong><code>git fsck</code>:</strong> verifica a integridade do banco interno do Git em busca de inconsistências ou objetos órfãos.</li>
+	  </ul>
+	</article>
+
+	<section id="quiz-section" class="quiz-section">
+	  <div class="quiz-header">
+	    <h2>🧠 Quiz de Fixação — Módulo 06</h2>
+	    <span class="quiz-badge">10 Perguntas</span>
+	  </div>
+	  <div id="quiz-container" data-course-id="git" data-module-id="modulo-06"></div>
+	  <div class="quiz-actions">
+	    <button id="submit-quiz" class="btn btn-primary" type="button">Verificar Respostas</button>
+	    <button id="reset-quiz" class="btn btn-outline" type="button">Refazer Quiz</button>
+	  </div>
+	  <div id="quiz-result" class="quiz-result"></div>
+	</section>
+
+	<div class="nav-buttons">
+	  <a href="modulo-05.html" class="btn btn-outline">← Anterior: Módulo 05</a>
+	  <a href="../../index.html" class="btn btn-primary">Concluir Curso ✓</a>
+	</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.QUIZ_DATA = {
+      "module_id": "modulo-06",
+      "questions": [
+	    {
+		  "question": "Para que serve o comando git stash?",
+		  "options": [
+			"Apagar o histórico",
+			"Guardar alterações não commitadas em uma pilha temporária",
+			"Criar uma tag",
+			"Resolver conflitos automaticamente"
+		  ],
+		  "answer": 1,
+		  "explanation": "Permite limpar a working tree para trocar de branch sem commitar trabalho inacabado."
+	    },
+	    {
+		  "question": "Qual flag do git stash inclui também arquivos novos não rastreados (untracked)?",
+		  "options": [
+			"-u (--include-untracked)",
+			"-d",
+			"-m",
+			"-p"
+		  ],
+		  "answer": 0,
+		  "explanation": "Por padrão, o stash salva apenas arquivos rastreados; -u inclui os não rastreados."
+	    },
+	    {
+		  "question": "Qual é o risco ao executar git clean -f?",
+		  "options": [
+			"Ele apaga commits",
+			"Arquivos não rastreados removidos geralmente não podem ser recuperados",
+			"Ele muda o usuário global",
+			"Ele desliga o servidor"
+		  ],
+		  "answer": 1,
+		  "explanation": "Na dúvida, use git stash --all para manter uma cópia de segurança."
+	    },
+	    {
+		  "question": "Como preparar apenas parte das alterações dentro de um mesmo arquivo?",
+		  "options": [
+			"git add -p",
+			"git add --all",
+			"git commit -a",
+			"git diff --clean"
+		  ],
+		  "answer": 0,
+		  "explanation": "git add -p (patch) divide as alterações em hunks e pergunta bloco a bloco."
+	    },
+	    {
+		  "question": "Qual ferramenta anota linha por linha mostrando o autor e o último commit que modificou cada linha?",
+		  "options": [
+			"git grep",
+			"git blame",
+			"git bisect",
+			"git fsck"
+		  ],
+		  "answer": 1,
+		  "explanation": "git blame ajuda a descobrir o contexto de um trecho específico."
+	    },
+	    {
+		  "question": "Qual algoritmo o git bisect utiliza para encontrar o commit que causou um bug?",
+		  "options": [
+			"Busca sequencial",
+			"Busca binária",
+			"Ordenação bolha",
+			"Força bruta remota"
+		  ],
+		  "answer": 1,
+		  "explanation": "Ele divide o intervalo ao meio a cada passo até isolar o primeiro commit defeituoso."
+	    },
+	    {
+		  "question": "Qual comando deve sempre ser executado ao finalizar uma sessão de git bisect?",
+		  "options": [
+			"git bisect reset",
+			"git bisect clean",
+			"git bisect push",
+			"git bisect drop"
+		  ],
+		  "answer": 0,
+		  "explanation": "git bisect reset devolve o HEAD à sua branch original."
+	    },
+	    {
+		  "question": "Para que serve o comando git grep?",
+		  "options": [
+			"Apagar branches",
+			"Buscar texto ou regex no repositório (inclusive em versões antigas)",
+			"Compactar objetos",
+			"Criar tags assinadas"
+		  ],
+		  "answer": 1,
+		  "explanation": "É uma busca rápida integrada ao histórico do Git."
+	    },
+	    {
+		  "question": "O que o comando git gc faz?",
+		  "options": [
+			"Executa garbage collection e compacta objetos do banco local",
+			"Cria um commit vazio",
+			"Apaga a pasta .git",
+			"Clona um submodulo"
+		  ],
+		  "answer": 0,
+		  "explanation": "Otimiza o espaço e remove arquivos desnecessários."
+	    },
+	    {
+		  "question": "Para que serve o comando git fsck?",
+		  "options": [
+			"Verificar a integridade do banco interno do Git",
+			"Formatar código",
+			"Fazer pull automático",
+			"Gerar chaves SSH"
+		  ],
+		  "answer": 0,
+		  "explanation": "Checa inconsistências e objetos soltos (dangling) no repositório."
+	    }
+      ]
+};
+  </script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>
